@@ -1,0 +1,47 @@
+# Secrets. Never commit real env files.
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Go
+services/collector-go/bin/
+
+# dbt
+pipelines/dbt/target/
+pipelines/dbt/dbt_packages/
+pipelines/dbt/logs/
+
+# Airflow
+pipelines/airflow/logs/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Generated reports and data
+data/
+*.duckdb
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
