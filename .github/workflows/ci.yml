@@ -1,0 +1,52 @@
+# Continuous integration: runs on every push and pull request.
+# Later phases add jobs for Go, TypeScript, dbt, image builds, and Terraform.
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Run pre-commit hooks (ruff, black, file checks)
+        run: pre-commit run --all-files --show-diff-on-failure
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml
+        run: cp .env.example .env && docker compose --profile full config --quiet
+      - name: Start core stack and wait for health checks
+        run: docker compose up -d --wait --wait-timeout 180
+      - name: Show service status
+        if: always()
+        run: docker compose ps
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
