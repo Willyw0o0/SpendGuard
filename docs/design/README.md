@@ -1,0 +1,15 @@
+# Design Docs
+
+One page per major decision. Each doc uses the same four sections:
+
+1. **Problem:** what needs deciding and why it matters.
+2. **Options:** the realistic choices considered.
+3. **Decision:** what we picked.
+4. **Tradeoffs:** what we gave up and when we would revisit.
+
+| # | Title | Phase | Status |
+| --- | --- | --- | --- |
+| 001 | [Local warehouse on Postgres](001-local-warehouse.md) | 0 | Accepted |
+| 002 | [Docker Compose profiles](002-compose-profiles.md) | 0 | Accepted |
+| 003 | [Configuration and secrets](003-config-and-secrets.md) | 0 | Accepted |
+| 004 | [Branch per phase workflow](004-branch-per-phase.md) | 0 | Accepted |

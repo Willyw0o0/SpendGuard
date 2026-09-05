@@ -1,0 +1,58 @@
+# CLAUDE.md
+
+Rules and context for AI coding assistants working in this repo. Humans should read it too.
+
+## Project
+
+SpendGuard is a portfolio data platform: synthetic card transactions, a Flask API, Redpanda streaming, an incremental warehouse load, dbt models, Airflow, a fraud model, an LLM SQL assistant, and a React portal. Scope and phases are in docs/requirements.md and docs/tickets.md.
+
+## Rules
+
+1. **Never commit secrets.** Read every key from environment variables. Add every new variable to `.env.example` with a safe default or a blank value.
+2. **Local first.** Everything runs in Docker Compose with no cloud account. Cloud targets (Snowflake, AWS) go behind a config switch such as `WAREHOUSE_TARGET`.
+3. **Explainable code.** The owner must explain every file in an interview. Prefer plain code over clever code. Comment the why when logic is not obvious.
+4. **Tests with every change.** pytest for Python, Jest for TypeScript, go test for Go.
+5. **Design doc for every major decision** in `docs/design/NNN-title.md`, one page, sections: problem, options, decision, tradeoffs. Add it to the index in `docs/design/README.md`.
+6. **One branch per phase** named `phase-N-short-name`. Merge to main only after the owner approves the phase.
+7. **Idempotent pipelines.** Every load must be safe to rerun without duplicates.
+8. **Synthetic data only.** Never add real card numbers or personal data.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `make setup` | Install dev tools and pre-commit hooks |
+| `make up` | Start the core stack and wait for health checks |
+| `make up-full` | Start every service |
+| `make down` / `make reset` | Stop services / stop and delete volumes |
+| `make lint` / `make fmt` | Check / fix ruff and black |
+| `make test` | Run pytest |
+| `make compose-check` | Validate docker-compose.yml |
+| `pre-commit run --all-files` | Run every git hook by hand |
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `services/api` | Flask REST, GraphQL, JWT, stream consumer |
+| `services/generator` | Seedable synthetic transaction producer |
+| `services/scorer` | Fraud scoring API |
+| `services/collector-go` | Prometheus metrics agent in Go |
+| `pipelines/airflow` | DAGs |
+| `pipelines/dbt` | dbt project |
+| `pipelines/legacy_sql`, `pipelines/reconcile` | Old queries and comparison script |
+| `ml` | Training, evaluation, model files |
+| `assistant` | NL to SQL agent and eval set |
+| `web` | React and TypeScript portal |
+| `dashboards` | Superset, Grafana, Tableau notes, Excel report |
+| `infra` | Postgres init, Terraform |
+| `docs` | Requirements, tickets, design docs |
+| `tests` | Repo level tests (config, docs, secrets) |
+
+## Conventions
+
+- Python 3.12, line length 100, ruff plus black.
+- Databases: `spendguard_app` (operational) and `spendguard_wh` (warehouse) on one Postgres server.
+- Topics: `transactions.raw` and `transactions.dlq`.
+- Timestamps are UTC, stored as `timestamptz`.
+- Money is `numeric(12,2)`, never float.

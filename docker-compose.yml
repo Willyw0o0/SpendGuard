@@ -1,0 +1,77 @@
+# SpendGuard local stack.
+#
+# Start the core services:      docker compose up -d
+# Add a profile for extras:     docker compose --profile tools up -d
+#
+# Profiles keep the default stack small. Later phases add services under these profiles:
+#   (no profile)  postgres, redpanda, and the app services (core data path)
+#   tools         redpanda-console for browsing topics
+#   pipelines     airflow (Phase 2)
+#   telemetry     prometheus, grafana, collector-go (Phase 4)
+#   bi            superset (Phase 5)
+#   full          everything
+#
+# All credentials come from .env (copy .env.example). Nothing secret lives in this file.
+
+name: spendguard
+
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${APP_DB}
+      # Passed through so the init script can create the warehouse database.
+      WAREHOUSE_DB: ${WAREHOUSE_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${APP_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=512M
+      # Two listeners: one for other containers, one for clients on your machine.
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+    volumes:
+      - redpanda:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redpanda-console:
+    image: redpandadata/console:v2.7.2
+    profiles: ["tools", "full"]
+    environment:
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "8080:8080"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/admin/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  redpanda:

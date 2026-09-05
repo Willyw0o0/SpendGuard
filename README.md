@@ -1,0 +1,78 @@
+# SpendGuard
+
+A card spend and fraud data platform for a fictional card issuer. Synthetic card transactions flow through an API and a stream into a warehouse. Pipelines clean and model the data. Dashboards and telemetry show business and pipeline health. A fraud model scores each transaction. An LLM assistant answers questions in plain English. A web portal ties it together.
+
+All data is synthetic. The whole stack runs locally with Docker Compose and costs nothing. Cloud versions (Snowflake, AWS) sit behind config switches.
+
+## Status
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 0 | Foundations: repo, requirements, backlog, CI | Done |
+| 1 | Ingestion and API | Planned |
+| 2 | Warehouse and pipelines | Planned |
+| 3 | Data quality and reconciliation | Planned |
+| 4 | Telemetry | Planned |
+| 5 | Dashboards and reports | Planned |
+| 6 | Machine learning | Planned |
+| 7 | LLM assistant | Planned |
+| 8 | Web portal | Planned |
+| 9 | Infrastructure and CI/CD | Planned |
+| 10 | Process analysis and polish | Planned |
+
+## Architecture (target)
+
+```mermaid
+flowchart LR
+    gen[Generator] --> api[Flask API<br/>REST + GraphQL]
+    api --> rp[(Redpanda)]
+    rp --> consumer[Consumer] --> app[(Postgres app DB)]
+    rp -. failed events .-> dlq[(Dead letter topic)]
+    api <--> scorer[Fraud scorer]
+    app --> loader[Incremental loader] --> wh[(Warehouse<br/>Postgres or Snowflake)]
+    airflow[Airflow] --> loader
+    airflow --> dbt[dbt] --> wh
+    wh --> superset[Superset]
+    wh --> assistant[LLM assistant]
+    wh --> ml[ML training]
+    collector[Go collector] --> prom[Prometheus] --> grafana[Grafana]
+    web[React portal] --> api
+    web --> assistant
+```
+
+## Quick start
+
+You need Docker with Compose v2, Python 3.12, and make.
+
+```bash
+cp .env.example .env     # local settings, safe defaults
+make setup               # dev tools and git hooks
+make up                  # start Postgres and Redpanda, wait for health checks
+make test                # run tests
+make help                # list every command
+```
+
+## Repo layout
+
+```
+spendguard/
+  docker-compose.yml    one file, services grouped by profile
+  Makefile              common commands
+  .env.example          every setting, with safe defaults
+  infra/postgres/       database init scripts
+  docs/                 requirements, backlog, design docs
+  tests/                repo level tests
+  services/             api, generator, scorer, collector-go       (Phases 1, 4, 6)
+  pipelines/            airflow, dbt, loader, legacy_sql, reconcile (Phases 2, 3)
+  ml/                   features, training, evaluation             (Phase 6)
+  assistant/            natural language to SQL agent              (Phase 7)
+  web/                  React and TypeScript portal                (Phase 8)
+  dashboards/           Superset, Grafana, Tableau notes, Excel    (Phases 4, 5)
+  infra/terraform/      AWS resources                              (Phase 9)
+```
+
+## Docs
+
+- [Requirements](docs/requirements.md)
+- [Backlog: 25 tickets](docs/tickets.md)
+- [Design docs](docs/design/README.md)
