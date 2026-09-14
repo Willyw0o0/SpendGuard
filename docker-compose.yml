@@ -4,7 +4,8 @@
 # Add a profile for extras:     docker compose --profile tools up -d
 #
 # Profiles keep the default stack small. Later phases add services under these profiles:
-#   (no profile)  postgres, redpanda, and the app services (core data path)
+#   (no profile)  postgres, redpanda, migrate, api, consumer (core data path)
+#   demo          generator (run on demand: docker compose run --rm generator ...)
 #   tools         redpanda-console for browsing topics
 #   pipelines     airflow (Phase 2)
 #   telemetry     prometheus, grafana, collector-go (Phase 4)
@@ -14,6 +15,21 @@
 # All credentials come from .env (copy .env.example). Nothing secret lives in this file.
 
 name: spendguard
+
+# Settings shared by every service built from services/api.
+# Containers reach Postgres and Redpanda by service name, not localhost.
+x-app-env: &app-env
+  POSTGRES_USER: ${POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  APP_DB: ${APP_DB}
+  REDPANDA_BROKERS: redpanda:9092
+  TRANSACTIONS_TOPIC: ${TRANSACTIONS_TOPIC}
+  DEAD_LETTER_TOPIC: ${DEAD_LETTER_TOPIC}
+  JWT_SECRET: ${JWT_SECRET}
+  JWT_EXPIRES_MINUTES: ${JWT_EXPIRES_MINUTES}
+  CONSUMER_MAX_RETRIES: ${CONSUMER_MAX_RETRIES}
 
 services:
   postgres:
@@ -71,6 +87,71 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+
+  # One-shot job: schema migrations, Kafka topics, login accounts. Exits when done.
+  migrate:
+    build: ./services/api
+    image: spendguard-api:dev
+    command: ["python", "-m", "spendguard_api.migrate"]
+    restart: "no"
+    environment:
+      <<: *app-env
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ANALYST_USERNAME: ${ANALYST_USERNAME}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+
+  api:
+    image: spendguard-api:dev
+    environment: *app-env
+    ports:
+      - "${API_PORT}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  consumer:
+    image: spendguard-api:dev
+    command: ["python", "-m", "spendguard_api.consumer"]
+    environment: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # The consumer touches this file on every poll. A stale file means a stuck consumer.
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/consumer-heartbeat') > 30)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  # On demand job: docker compose run --rm generator seed | stream --count 500
+  generator:
+    build: ./services/generator
+    image: spendguard-generator:dev
+    profiles: ["demo", "full"]
+    restart: "no"
+    environment:
+      API_URL: http://api:8000
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      GENERATOR_SEED: ${GENERATOR_SEED}
+      GENERATOR_USERS: ${GENERATOR_USERS}
+      GENERATOR_RATE_PER_SEC: ${GENERATOR_RATE_PER_SEC}
+      GENERATOR_FRAUD_SHARE: ${GENERATOR_FRAUD_SHARE}
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   pgdata:

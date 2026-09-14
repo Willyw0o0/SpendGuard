@@ -1,0 +1,8 @@
+flask==3.0.3
+gunicorn==23.0.0
+psycopg[binary,pool]==3.2.3
+pydantic==2.9.2
+pyjwt==2.9.0
+strawberry-graphql==0.243.1
+graphql-core==3.2.5
+confluent-kafka==2.5.3

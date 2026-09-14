@@ -16,10 +16,21 @@ select = ["E", "F", "I", "B", "UP", "S"]
 ignore = ["E501"]  # black owns line length
 
 [tool.ruff.lint.per-file-ignores]
-# Tests use assert on purpose and may call fixed shell commands like git.
-"**/tests/**" = ["S101", "S603", "S607"]
-"tests/**" = ["S101", "S603", "S607"]
+# Tests use assert, fixed shell commands like git, and fake secrets on purpose.
+"**/tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+"tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+# The generator needs repeatable randomness for synthetic data, not crypto.
+"services/generator/**" = ["S311"]
+# The repository builds SQL with f-strings only to insert constant column lists.
+# Every user value goes through query parameters, so S608 is a false positive there.
+"services/api/spendguard_api/repository.py" = ["S608"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-ra"
+testpaths = ["tests", "services/generator/tests", "services/api/tests"]
+# importlib mode lets several services each have their own tests/ folder.
+addopts = "-ra --import-mode=importlib"
+pythonpath = ["services/generator", "services/api"]
+markers = [
+    "db: needs a running Postgres (make up). Skipped when unreachable.",
+    "integration: needs the full core stack (make up). Skipped when unreachable.",
+]

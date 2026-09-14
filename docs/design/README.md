@@ -13,3 +13,6 @@ One page per major decision. Each doc uses the same four sections:
 | 002 | [Docker Compose profiles](002-compose-profiles.md) | 0 | Accepted |
 | 003 | [Configuration and secrets](003-config-and-secrets.md) | 0 | Accepted |
 | 004 | [Branch per phase workflow](004-branch-per-phase.md) | 0 | Accepted |
+| 005 | [Stream first ingestion with a dead letter topic](005-stream-first-ingestion.md) | 1 | Accepted |
+| 006 | [API stack](006-api-stack.md) | 1 | Accepted |
+| 007 | [Synthetic data design](007-synthetic-data-design.md) | 1 | Accepted |

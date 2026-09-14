@@ -1,5 +1,7 @@
-# Tools for linting and testing the repo itself.
-# Each service has its own requirements file for runtime dependencies.
+# Tools for linting and testing, plus every service's runtime dependencies
+# so one virtualenv can run the whole test suite.
+-r services/api/requirements.txt
+-r services/generator/requirements.txt
 pytest==8.3.3
 PyYAML==6.0.2
 ruff==0.8.4

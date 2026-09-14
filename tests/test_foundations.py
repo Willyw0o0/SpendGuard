@@ -48,8 +48,11 @@ def test_service_image_is_pinned(name):
 
 
 @pytest.mark.parametrize("name", sorted(SERVICES))
-def test_service_has_healthcheck(name):
+def test_long_running_service_has_healthcheck(name):
     # `make up` waits on health checks, so a service without one breaks the wait.
+    # One-shot jobs (restart: "no") exit when done, so they are exempt.
+    if SERVICES[name].get("restart") == "no":
+        return
     assert "healthcheck" in SERVICES[name], f"{name} needs a healthcheck"
 
 

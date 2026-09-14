@@ -9,7 +9,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Foundations: repo, requirements, backlog, CI | Done |
-| 1 | Ingestion and API | Planned |
+| 1 | Ingestion and API: generator, REST, GraphQL, JWT, Redpanda, DLQ | Done |
 | 2 | Warehouse and pipelines | Planned |
 | 3 | Data quality and reconciliation | Planned |
 | 4 | Telemetry | Planned |
@@ -47,10 +47,12 @@ You need Docker with Compose v2, Python 3.12, and make.
 ```bash
 cp .env.example .env     # local settings, safe defaults
 make setup               # dev tools and git hooks
-make up                  # start Postgres and Redpanda, wait for health checks
-make test                # run tests
+make demo                # start the stack, seed data, stream 500 transactions, print a summary
+make test                # run every test (needs the stack for db and integration tests)
 make help                # list every command
 ```
+
+After `make up`, the API is at http://localhost:8000. GraphiQL (a GraphQL editor) is at http://localhost:8000/graphql. Log in with the admin or analyst account from `.env`. See [services/api/README.md](services/api/README.md) for endpoints.
 
 ## Repo layout
 
