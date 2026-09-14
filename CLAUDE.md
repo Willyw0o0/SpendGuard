@@ -26,7 +26,9 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make up-full` | Start every service |
 | `make down` / `make reset` | Stop services / stop and delete volumes |
 | `make lint` / `make fmt` | Check / fix ruff and black |
-| `make test` | Run pytest |
+| `make test` | Run all pytest tests (db and integration skip if the stack is down) |
+| `make test-unit` | Run tests that need no services |
+| `make demo` | Start stack, seed, stream 500 transactions, print summary |
 | `make compose-check` | Validate docker-compose.yml |
 | `pre-commit run --all-files` | Run every git hook by hand |
 
@@ -54,5 +56,8 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - Python 3.12, line length 100, ruff plus black.
 - Databases: `spendguard_app` (operational) and `spendguard_wh` (warehouse) on one Postgres server.
 - Topics: `transactions.raw` and `transactions.dlq`.
+- Test markers: `db` (needs Postgres), `integration` (needs the core stack). Unmarked tests need nothing.
+- SQL lives in `services/api/spendguard_api/repository.py`. Schema changes are new numbered files in `migrations/`. Never edit an applied migration.
+- After changing the generator, run `make reset` so seeded rows match the new code.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.
