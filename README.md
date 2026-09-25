@@ -10,7 +10,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | --- | --- | --- |
 | 0 | Foundations: repo, requirements, backlog, CI | Done |
 | 1 | Ingestion and API: generator, REST, GraphQL, JWT, Redpanda, DLQ | Done |
-| 2 | Warehouse and pipelines | Planned |
+| 2 | Warehouse and pipelines: incremental loader, dbt, Airflow, AWS serverless | Done |
 | 3 | Data quality and reconciliation | Planned |
 | 4 | Telemetry | Planned |
 | 5 | Dashboards and reports | Planned |
@@ -47,12 +47,14 @@ You need Docker with Compose v2, Python 3.12, and make.
 ```bash
 cp .env.example .env     # local settings, safe defaults
 make setup               # dev tools and git hooks
-make demo                # start the stack, seed data, stream 500 transactions, print a summary
+make demo                # stack up, seed, stream 2000 transactions, load warehouse, build marts, check
 make test                # run every test (needs the stack for db and integration tests)
 make help                # list every command
 ```
 
 After `make up`, the API is at http://localhost:8000. GraphiQL (a GraphQL editor) is at http://localhost:8000/graphql. Log in with the admin or analyst account from `.env`. See [services/api/README.md](services/api/README.md) for endpoints.
+
+Run the scheduled pipelines with `make up-pipelines`, then open Airflow at http://localhost:8081. Warehouse details and the Snowflake switch are in [pipelines/dbt/README.md](pipelines/dbt/README.md).
 
 ## Repo layout
 
@@ -65,7 +67,11 @@ spendguard/
   docs/                 requirements, backlog, design docs
   tests/                repo level tests
   services/             api, generator, scorer, collector-go       (Phases 1, 4, 6)
-  pipelines/            airflow, dbt, loader, legacy_sql, reconcile (Phases 2, 3)
+  pipelines/loader/     incremental app DB -> warehouse loader     (Phase 2)
+  pipelines/dbt/        staging, dims, facts, marts                (Phase 2)
+  pipelines/airflow/    ingest, transform, publish DAGs            (Phase 2)
+  pipelines/aws/        Lambda, Step Functions, Glue               (Phase 2)
+  pipelines/            legacy_sql, reconcile                      (Phase 3)
   ml/                   features, training, evaluation             (Phase 6)
   assistant/            natural language to SQL agent              (Phase 7)
   web/                  React and TypeScript portal                (Phase 8)

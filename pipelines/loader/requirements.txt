@@ -1,0 +1,3 @@
+psycopg[binary]==3.2.3
+# Only needed when WAREHOUSE_TARGET=snowflake:
+# snowflake-connector-python==3.12.3

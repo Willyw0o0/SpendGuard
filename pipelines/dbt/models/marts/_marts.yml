@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: dim_users
+    description: One row per cardholder.
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+  - name: dim_cards
+    description: One row per card. No full card numbers.
+    columns:
+      - name: card_id
+        tests: [unique, not_null]
+  - name: dim_merchants
+    description: One row per merchant.
+    columns:
+      - name: merchant_id
+        tests: [unique, not_null]
+  - name: dim_date
+    description: Calendar with one row per day in the transaction range.
+    columns:
+      - name: date_day
+        tests: [unique, not_null]
+
+  - name: fct_transactions
+    description: >
+      One row per transaction, enriched with label, merchant risk flag, and
+      cardholder home country. Incremental on _loaded_at.
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - relationships: {to: ref('dim_users'), field: user_id}
+      - name: merchant_id
+        tests:
+          - relationships: {to: ref('dim_merchants'), field: merchant_id}
+      - name: date_day
+        tests:
+          - relationships: {to: ref('dim_date'), field: date_day}
+      - name: review_minutes
+        description: Minutes from entering the queue to an analyst decision. Null while open.
+
+  - name: mart_spend_by_category
+    description: Daily spend per category. Incremental at day grain.
+    tests:
+      - unique_combination:
+          columns: [date_day, category]
+    columns:
+      - name: net_spend
+        description: Purchases minus refunds.
+
+  - name: mart_spend_by_user
+    description: Lifetime and last 30 day spend per cardholder.
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: mart_merchant_risk
+    description: Fraud rate and risk tier per merchant.
+    columns:
+      - name: merchant_id
+        tests: [unique, not_null]
+      - name: risk_tier
+        tests:
+          - accepted_values:
+              values: ["low", "medium", "high", "insufficient_data"]
+
+  - name: mart_fraud_review
+    description: Daily review queue volume, speed, and rule precision and recall.
+    columns:
+      - name: date_day
+        tests: [unique, not_null]

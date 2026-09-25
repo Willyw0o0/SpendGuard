@@ -54,8 +54,12 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Database and end to end tests
         run: python -m pytest -m "db or integration"
-      - name: Demo run
+      - name: Demo run (stream, load warehouse, dbt build, checks)
         run: make demo
+      - name: Rerun pipeline to prove loads are idempotent
+        run: make pipeline && make check-warehouse
+      - name: Airflow DAG integrity tests
+        run: make test-dags
       - name: Show service status and logs
         if: always()
         run: docker compose ps -a && docker compose logs --tail 50

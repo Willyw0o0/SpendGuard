@@ -2,6 +2,8 @@
 # so one virtualenv can run the whole test suite.
 -r services/api/requirements.txt
 -r services/generator/requirements.txt
+-r pipelines/loader/requirements.txt
+-r pipelines/aws/requirements.txt
 pytest==8.3.3
 PyYAML==6.0.2
 ruff==0.8.4

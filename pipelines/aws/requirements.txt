@@ -1,0 +1,5 @@
+# Lambda runtime dependencies (packaged into the deployment zip with spendguard_loader).
+psycopg[binary]==3.2.3
+# Test only:
+boto3==1.35.54
+moto[s3,sns]==5.0.20

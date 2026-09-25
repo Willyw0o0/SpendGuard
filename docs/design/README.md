@@ -16,3 +16,7 @@ One page per major decision. Each doc uses the same four sections:
 | 005 | [Stream first ingestion with a dead letter topic](005-stream-first-ingestion.md) | 1 | Accepted |
 | 006 | [API stack](006-api-stack.md) | 1 | Accepted |
 | 007 | [Synthetic data design](007-synthetic-data-design.md) | 1 | Accepted |
+| 008 | [Incremental loads with updated_at watermarks](008-incremental-watermark-loads.md) | 2 | Accepted |
+| 009 | [dbt layers and incremental models](009-dbt-modeling.md) | 2 | Accepted |
+| 010 | [Orchestration with Airflow datasets](010-orchestration.md) | 2 | Accepted |
+| 011 | [Serverless ingest on AWS](011-serverless-ingest.md) | 2 | Accepted |
