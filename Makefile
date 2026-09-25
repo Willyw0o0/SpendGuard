@@ -5,7 +5,7 @@ COMPOSE := docker compose
 PYTHON  ?= python3
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full down reset ps logs lint fmt test test-unit demo compose-check
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse compose-check
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -19,6 +19,9 @@ setup: env ## Install dev tools and git hooks
 
 up: env ## Build and start the core stack, wait until it is healthy
 	$(COMPOSE) up -d --build --wait
+
+up-pipelines: env ## Start the core stack plus Airflow (UI at http://localhost:8081)
+	$(COMPOSE) --profile pipelines up -d --build --wait
 
 up-full: env ## Start every service, including optional profiles
 	$(COMPOSE) --profile full up -d --wait
@@ -49,14 +52,29 @@ test: ## Run all Python tests (db and integration tests skip if the stack is dow
 test-unit: ## Run only tests that need no running services
 	$(PYTHON) -m pytest -m "not db and not integration"
 
-demo: up ## Seed reference data, stream 500 transactions, show what landed
+test-dags: ## Run Airflow DAG integrity tests inside the Airflow image
+	$(COMPOSE) --profile pipelines run --rm --no-deps --entrypoint /bin/bash airflow-scheduler \
+		-c "cd /opt/airflow && python -m pytest tests/test_dags.py -q -p no:cacheprovider"
+
+pipeline: env ## Run ingest and dbt build once (same steps as the Airflow DAGs)
+	$(COMPOSE) --profile pipelines build airflow-init
+	$(COMPOSE) --profile pipelines run --rm --no-deps --entrypoint /bin/bash -e LOADER_SAFETY_LAG_SECONDS=0 airflow-scheduler \
+		-c "python -m spendguard_loader && cd /opt/spendguard/dbt && /opt/dbt-venv/bin/dbt build --profiles-dir ."
+
+check-warehouse: ## Assert the warehouse has no duplicates and marts match raw data
+	@set -a; . ./.env; set +a; \
+	$(COMPOSE) exec -T postgres psql -q -U $$POSTGRES_USER -d $$WAREHOUSE_DB -f - < scripts/check_warehouse.sql
+
+demo: up ## End to end: seed, stream 2000 transactions, load warehouse, build marts, show results
 	$(COMPOSE) --profile demo build generator
 	$(COMPOSE) run --rm generator seed
-	$(COMPOSE) run --rm generator stream --count 500 --rate 0
+	$(COMPOSE) run --rm generator stream --count 2000 --rate 0
 	@echo "Waiting for the consumer to catch up..."
 	@sleep 5
 	@set -a; . ./.env; set +a; \
 	$(COMPOSE) exec -T postgres psql -U $$POSTGRES_USER -d $$APP_DB -f - < scripts/demo_summary.sql
+	$(MAKE) pipeline
+	$(MAKE) check-warehouse
 
 compose-check: env ## Validate docker-compose.yml with every profile
 	$(COMPOSE) --profile full config --quiet && echo "docker-compose.yml is valid"

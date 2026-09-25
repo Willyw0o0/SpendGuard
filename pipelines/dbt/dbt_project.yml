@@ -1,0 +1,31 @@
+# SpendGuard dbt project.
+# Layers: staging (clean raw tables, views) -> intermediate (joins, views)
+#         -> marts (tables people query: dims, facts, reporting marts).
+name: spendguard
+version: "1.0.0"
+config-version: 2
+profile: spendguard
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Categories fraud rings favor. Used for flags and the merchant risk mart.
+  high_risk_categories: ["gift_cards", "crypto", "wire_transfer", "gambling"]
+  # Minimum transactions before a merchant gets a risk tier other than 'insufficient_data'.
+  merchant_min_txns: 20
+
+models:
+  spendguard:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Copies of the app database tables, loaded incrementally by pipelines/loader.
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 30, period: minute}
+      error_after: {count: 2, period: hour}
+    tables:
+      - name: users
+        description: Cardholders.
+      - name: cards
+        description: Payment cards. card_number is a synthetic 16 digit number.
+      - name: merchants
+        description: Merchants with a messy statement description and a category.
+      - name: transactions
+        description: Purchases and refunds with review workflow fields.
+      - name: fraud_labels
+        description: Ground truth fraud labels (synthetic stand-in for chargebacks).

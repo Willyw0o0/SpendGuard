@@ -1,0 +1,5 @@
+# dbt runs in its own virtualenv (its dependencies clash with Airflow's).
+dbt-core==1.8.8
+dbt-postgres==1.8.2
+# For WAREHOUSE_TARGET=snowflake also install:
+# dbt-snowflake==1.8.4

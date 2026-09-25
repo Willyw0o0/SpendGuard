@@ -1,0 +1,2 @@
+# Helper package, not DAG files. Airflow should import it, not parse it for DAGs.
+sg_pipeline/

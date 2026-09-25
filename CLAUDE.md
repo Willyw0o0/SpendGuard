@@ -28,7 +28,11 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make lint` / `make fmt` | Check / fix ruff and black |
 | `make test` | Run all pytest tests (db and integration skip if the stack is down) |
 | `make test-unit` | Run tests that need no services |
-| `make demo` | Start stack, seed, stream 500 transactions, print summary |
+| `make demo` | End to end: stack, seed, stream 2000, loader, dbt build, warehouse checks |
+| `make up-pipelines` | Core stack plus Airflow (UI on port 8081) |
+| `make pipeline` | Run loader and dbt build once, in the Airflow image |
+| `make check-warehouse` | Assert no duplicates and marts match raw |
+| `make test-dags` | DAG integrity tests inside the Airflow image |
 | `make compose-check` | Validate docker-compose.yml |
 | `pre-commit run --all-files` | Run every git hook by hand |
 
@@ -59,5 +63,7 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - Test markers: `db` (needs Postgres), `integration` (needs the core stack). Unmarked tests need nothing.
 - SQL lives in `services/api/spendguard_api/repository.py`. Schema changes are new numbered files in `migrations/`. Never edit an applied migration.
 - After changing the generator, run `make reset` so seeded rows match the new code.
+- Warehouse schemas: `raw` (loader), `staging`, `intermediate`, `marts` (dbt), `ops` (alerts, publish log).
+- dbt models must use cross database macros so they run on Postgres and Snowflake. Changing incremental model logic needs `dbt build --full-refresh` once.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.

@@ -1,0 +1,80 @@
+{
+  "Comment": "SpendGuard serverless ingest: extract every table to S3 in parallel, then dedupe with Glue. ${...} values are filled in by Terraform (Phase 9).",
+  "StartAt": "ExtractTables",
+  "States": {
+    "ExtractTables": {
+      "Type": "Map",
+      "ItemsPath": "$.tables",
+      "MaxConcurrency": 5,
+      "ItemSelector": {
+        "table.$": "$$.Map.Item.Value"
+      },
+      "ItemProcessor": {
+        "ProcessorConfig": {"Mode": "INLINE"},
+        "StartAt": "ExtractTable",
+        "States": {
+          "ExtractTable": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${extract_function_arn}",
+              "Payload.$": "$"
+            },
+            "OutputPath": "$.Payload",
+            "Retry": [
+              {
+                "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "States.Timeout"],
+                "IntervalSeconds": 5,
+                "MaxAttempts": 3,
+                "BackoffRate": 2.0
+              },
+              {
+                "ErrorEquals": ["States.TaskFailed"],
+                "IntervalSeconds": 10,
+                "MaxAttempts": 2,
+                "BackoffRate": 2.0
+              }
+            ],
+            "End": true
+          }
+        }
+      },
+      "ResultPath": "$.extracts",
+      "Catch": [
+        {"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure"}
+      ],
+      "Next": "DedupeWithGlue"
+    },
+    "DedupeWithGlue": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "${glue_job_name}",
+        "Arguments": {
+          "--BUCKET": "${bucket}",
+          "--TABLES.$": "States.JsonToString($.tables)"
+        }
+      },
+      "ResultPath": "$.glue",
+      "Retry": [
+        {"ErrorEquals": ["Glue.ConcurrentRunsExceededException"], "IntervalSeconds": 30, "MaxAttempts": 3, "BackoffRate": 2.0}
+      ],
+      "Catch": [
+        {"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "NotifyFailure"}
+      ],
+      "Next": "Succeeded"
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "${alert_topic_arn}",
+        "Subject": "SpendGuard ingest failed",
+        "Message.$": "States.JsonToString($.error)"
+      },
+      "Next": "Failed"
+    },
+    "Failed": {"Type": "Fail", "Error": "IngestFailed", "Cause": "See the SNS alert and the execution history."},
+    "Succeeded": {"Type": "Succeed"}
+  }
+}

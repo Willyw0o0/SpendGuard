@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: Cleaned cardholders.
+    columns:
+      - name: user_id
+        description: Primary key.
+        tests: [unique, not_null]
+
+  - name: stg_cards
+    description: Cleaned cards. Holds the full card number, so only staging and governance roles read it.
+    columns:
+      - name: card_id
+        description: Primary key.
+        tests: [unique, not_null]
+      - name: card_last4
+        description: Last 4 digits, safe to show.
+
+  - name: stg_merchants
+    description: Cleaned merchants with a high risk category flag.
+    columns:
+      - name: merchant_id
+        description: Primary key.
+        tests: [unique, not_null]
+
+  - name: stg_transactions
+    description: Cleaned transactions with signed amounts and a UTC date.
+    columns:
+      - name: transaction_id
+        description: Primary key (UUID text).
+        tests: [unique, not_null]
+      - name: signed_amount
+        description: Amount with refunds negative, so sums give net spend.
+      - name: txn_type
+        tests:
+          - accepted_values:
+              values: ["purchase", "refund"]
+      - name: review_status
+        tests:
+          - accepted_values:
+              values: ["none", "pending", "approved", "flagged"]
+
+  - name: stg_fraud_labels
+    description: Ground truth labels.
+    columns:
+      - name: transaction_id
+        tests: [unique, not_null]
