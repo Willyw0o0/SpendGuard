@@ -20,3 +20,6 @@ One page per major decision. Each doc uses the same four sections:
 | 009 | [dbt layers and incremental models](009-dbt-modeling.md) | 2 | Accepted |
 | 010 | [Orchestration with Airflow datasets](010-orchestration.md) | 2 | Accepted |
 | 011 | [Serverless ingest on AWS](011-serverless-ingest.md) | 2 | Accepted |
+| 012 | [PII handling in the warehouse](012-pii-handling.md) | 3 | Accepted |
+| 013 | [Data quality testing strategy](013-data-quality-testing.md) | 3 | Accepted |
+| 014 | [Migrating legacy reports with reconciliation](014-legacy-reconciliation.md) | 3 | Accepted |

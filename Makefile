@@ -5,7 +5,7 @@ COMPOSE := docker compose
 PYTHON  ?= python3
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse compose-check
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse reconcile data-dictionary compose-check
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -64,6 +64,12 @@ pipeline: env ## Run ingest and dbt build once (same steps as the Airflow DAGs)
 check-warehouse: ## Assert the warehouse has no duplicates and marts match raw data
 	@set -a; . ./.env; set +a; \
 	$(COMPOSE) exec -T postgres psql -q -U $$POSTGRES_USER -d $$WAREHOUSE_DB -f - < scripts/check_warehouse.sql
+
+reconcile: ## Compare legacy SQL with dbt rewrites, write docs/reports/reconciliation_report.md
+	@set -a; . ./.env; set +a; PYTHONPATH=pipelines/reconcile $(PYTHON) -m spendguard_reconcile
+
+data-dictionary: ## Regenerate docs/data_dictionary.md, fail if a warehouse column has no description
+	@set -a; . ./.env; set +a; $(PYTHON) scripts/data_dictionary.py
 
 demo: up ## End to end: seed, stream 2000 transactions, load warehouse, build marts, show results
 	$(COMPOSE) --profile demo build generator

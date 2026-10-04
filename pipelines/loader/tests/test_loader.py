@@ -227,3 +227,42 @@ def test_runs_are_logged(databases):
         ).fetchall()
     assert ("transactions", "success", 2) in rows
     assert len(rows) == len(TABLES)
+
+
+# ---------- PII ----------
+
+
+def test_missing_salt_is_refused(monkeypatch):
+    from spendguard_loader.loader import pii_salt
+
+    monkeypatch.setenv("PII_HASH_SALT", "")
+    with pytest.raises(RuntimeError, match="PII_HASH_SALT"):
+        pii_salt()
+
+
+@pytest.mark.db
+def test_card_numbers_never_reach_the_warehouse(databases):
+    import hashlib
+
+    src, wh = databases
+    with psycopg.connect(src) as conn:
+        seed_source(conn, n_txns=1)
+    load_all(src, wh)
+    with psycopg.connect(wh) as c:
+        cols = {
+            r[0]
+            for r in c.execute(
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = 'raw' AND table_name = 'cards'"
+            )
+        }
+        card_hash, last4 = c.execute(
+            "SELECT card_number_hash, card_last4 FROM raw.cards"
+        ).fetchone()
+        # Search every text column in the warehouse for the full number.
+        leaks = c.execute(
+            "SELECT count(*) FROM raw.cards WHERE row_to_json(cards)::text LIKE '%4000000000000002%'"
+        ).fetchone()[0]
+    assert "card_number" not in cols
+    assert last4 == "0002"
+    assert card_hash == hashlib.sha256(b"4000000000000002test-salt-value").hexdigest()
+    assert leaks == 0

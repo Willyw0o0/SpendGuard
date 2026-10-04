@@ -11,7 +11,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | 0 | Foundations: repo, requirements, backlog, CI | Done |
 | 1 | Ingestion and API: generator, REST, GraphQL, JWT, Redpanda, DLQ | Done |
 | 2 | Warehouse and pipelines: incremental loader, dbt, Airflow, AWS serverless | Done |
-| 3 | Data quality and reconciliation | Planned |
+| 3 | Data quality and reconciliation: dbt tests, PII masking, legacy SQL parity | Done |
 | 4 | Telemetry | Planned |
 | 5 | Dashboards and reports | Planned |
 | 6 | Machine learning | Planned |
@@ -48,6 +48,7 @@ You need Docker with Compose v2, Python 3.12, and make.
 cp .env.example .env     # local settings, safe defaults
 make setup               # dev tools and git hooks
 make demo                # stack up, seed, stream 2000 transactions, load warehouse, build marts, check
+make reconcile           # compare 10 legacy queries with their dbt rewrites
 make test                # run every test (needs the stack for db and integration tests)
 make help                # list every command
 ```
@@ -55,6 +56,8 @@ make help                # list every command
 After `make up`, the API is at http://localhost:8000. GraphiQL (a GraphQL editor) is at http://localhost:8000/graphql. Log in with the admin or analyst account from `.env`. See [services/api/README.md](services/api/README.md) for endpoints.
 
 Run the scheduled pipelines with `make up-pipelines`, then open Airflow at http://localhost:8081. Warehouse details and the Snowflake switch are in [pipelines/dbt/README.md](pipelines/dbt/README.md).
+
+Data quality: the latest [reconciliation report](docs/reports/reconciliation_report.md), the [data dictionary](docs/data_dictionary.md), and the [governance doc](docs/governance.md) (PII, roles, retention).
 
 ## Repo layout
 

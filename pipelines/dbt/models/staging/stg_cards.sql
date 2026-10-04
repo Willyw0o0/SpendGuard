@@ -1,9 +1,10 @@
--- One row per card. The full number stays in staging only. Marts get the last 4.
+-- One row per card. The loader already replaced the card number with a salted
+-- hash and the last 4 digits, so no full card number exists in the warehouse.
 select
     card_id,
     user_id,
-    card_number,
-    right(card_number, 4) as card_last4,
+    card_number_hash,
+    card_last4,
     card_type,
     status as card_status,
     issued_at,

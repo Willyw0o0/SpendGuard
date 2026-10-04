@@ -12,9 +12,18 @@ test-paths: ["tests"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
+# Grants and masking policies after every run. See macros/grant_access.sql.
+on-run-end:
+  - "{{ grant_access() }}"
+
 vars:
   # Categories fraud rings favor. Used for flags and the merchant risk mart.
   high_risk_categories: ["gift_cards", "crypto", "wire_transfer", "gambling"]
+  # Countries the generator uses. A country outside this list means bad data.
+  known_countries: ["US", "CA", "MX", "GB", "FR", "DE", "BR", "NG", "IN", "JP", "AU", "RU"]
+  categories: ["grocery", "restaurants", "gas", "online_retail", "travel", "electronics",
+               "entertainment", "utilities", "health", "gift_cards", "crypto",
+               "wire_transfer", "gambling"]
   # Minimum transactions before a merchant gets a risk tier other than 'insufficient_data'.
   merchant_min_txns: 20
 
@@ -28,4 +37,12 @@ models:
       +materialized: view
     marts:
       +schema: marts
+      +materialized: table
+    reports:
+      # dbt rewrites of the 10 legacy queries (pipelines/legacy_sql). Compared by pipelines/reconcile.
+      +schema: reports
+      +materialized: table
+    pii:
+      # Restricted. Only wh_pii_reader can read this schema.
+      +schema: pii
       +materialized: table

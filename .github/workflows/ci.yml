@@ -58,6 +58,16 @@ jobs:
         run: make demo
       - name: Rerun pipeline to prove loads are idempotent
         run: make pipeline && make check-warehouse
+      - name: Reconcile legacy queries with dbt rewrites
+        run: make reconcile
+      - name: Data dictionary is complete and committed
+        run: make data-dictionary && git diff --exit-code docs/data_dictionary.md
+      - name: Upload reconciliation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-report
+          path: docs/reports/
       - name: Airflow DAG integrity tests
         run: make test-dags
       - name: Show service status and logs

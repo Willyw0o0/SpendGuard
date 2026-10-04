@@ -33,6 +33,8 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make pipeline` | Run loader and dbt build once, in the Airflow image |
 | `make check-warehouse` | Assert no duplicates and marts match raw |
 | `make test-dags` | DAG integrity tests inside the Airflow image |
+| `make reconcile` | Compare legacy SQL with dbt rewrites, write the report (needs `make setup`) |
+| `make data-dictionary` | Regenerate `docs/data_dictionary.md`, fail on undocumented columns |
 | `make compose-check` | Validate docker-compose.yml |
 | `pre-commit run --all-files` | Run every git hook by hand |
 
@@ -63,7 +65,11 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - Test markers: `db` (needs Postgres), `integration` (needs the core stack). Unmarked tests need nothing.
 - SQL lives in `services/api/spendguard_api/repository.py`. Schema changes are new numbered files in `migrations/`. Never edit an applied migration.
 - After changing the generator, run `make reset` so seeded rows match the new code.
-- Warehouse schemas: `raw` (loader), `staging`, `intermediate`, `marts` (dbt), `ops` (alerts, publish log).
+- Warehouse schemas: `raw` (loader), `staging`, `intermediate`, `marts`, `reports`, `pii` (dbt), `ops` (alerts, publish log).
+- PII: card numbers are hashed with `PII_HASH_SALT` at load and never stored in the warehouse. Marts hold masked names and emails only. Raw values go in the `pii` schema. Tag sensitive columns with `meta: {pii: ...}`. See docs/governance.md.
+- Every mart, report, and pii column needs a description in the dbt yml files, or `make data-dictionary` fails.
+- A new difference between a legacy query and its rewrite needs a `known_difference` in `pipelines/reconcile/checks.yaml`.
+- After a loader schema change (for example Phase 3 card hashing), run `make reset` so the warehouse tables are recreated.
 - dbt models must use cross database macros so they run on Postgres and Snowflake. Changing incremental model logic needs `dbt build --full-refresh` once.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.

@@ -52,3 +52,9 @@ def databases():
         admin.execute(f'DROP DATABASE "{src}" WITH (FORCE)')
         admin.execute(f'DROP DATABASE "{wh}" WITH (FORCE)')
         admin.close()
+
+
+@pytest.fixture(autouse=True)
+def pii_salt(monkeypatch):
+    monkeypatch.setenv("PII_HASH_SALT", "test-salt-value")
+    return "test-salt-value"

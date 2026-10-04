@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: pii_users
+    description: >
+      Unmasked cardholder contact details. Restricted: only the wh_pii_reader
+      role can read the pii schema. Owner - fraud operations. See docs/governance.md.
+    columns:
+      - name: user_id
+        description: Cardholder id (primary key).
+        data_tests: [unique, not_null]
+      - name: full_name
+        description: Full name. PII.
+        meta: {pii: restricted}
+      - name: email
+        description: Email address. PII.
+        meta: {pii: restricted}
+      - name: home_country
+        description: ISO country where the cardholder lives.
+      - name: updated_at
+        description: Last change to the record in the app database (UTC).

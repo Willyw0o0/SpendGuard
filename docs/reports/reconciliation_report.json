@@ -1,0 +1,260 @@
+{
+  "generated_at": "2026-12-01T02:05:07.029864+00:00",
+  "snapshot": {
+    "app_txns": 2000,
+    "wh_txns": 2000
+  },
+  "checks": [
+    {
+      "name": "q01_daily_volume",
+      "model": "reports.rpt_daily_volume",
+      "status": "explained",
+      "legacy_rows": 4,
+      "new_rows": 3,
+      "totals": {
+        "txn_count": [
+          "2000",
+          "2000"
+        ],
+        "total_amount": [
+          "261855.38",
+          "261855.38"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 1,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 3,
+      "samples": [
+        "2026-11-01: txn_count: legacy=758 new=730, total_amount: legacy=106170.67 new=104374.53",
+        "2026-11-02: txn_count: legacy=764 new=786, total_amount: legacy=97939.77 new=101304.15",
+        "2026-11-03: txn_count: legacy=465 new=484, total_amount: legacy=54231.28 new=56176.70",
+        "2026-10-31: only in legacy"
+      ]
+    },
+    {
+      "name": "q02_spend_by_category",
+      "model": "reports.rpt_spend_by_category",
+      "status": "explained",
+      "legacy_rows": 12,
+      "new_rows": 12,
+      "totals": {
+        "txn_count": [
+          "2000",
+          "2000"
+        ],
+        "net_spend": [
+          "261855.38",
+          "261653.26"
+        ]
+      },
+      "total_mismatches": [
+        "net_spend"
+      ],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 2,
+      "samples": [
+        "grocery: net_spend: legacy=16867.36 new=16772.06",
+        "health: net_spend: legacy=9225.63 new=9118.81"
+      ]
+    },
+    {
+      "name": "q03_top_merchants",
+      "model": "reports.rpt_top_merchants",
+      "status": "explained",
+      "legacy_rows": 20,
+      "new_rows": 20,
+      "totals": {},
+      "total_mismatches": [],
+      "only_in_legacy": 12,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 7,
+      "mismatched_keys": 1,
+      "samples": [
+        "Gift Hub: txn_count: legacy=5 new=2, total_amount: legacy=4447.30 new=4000.00",
+        "Boxdrop: only in legacy",
+        "Care Clinic: only in legacy",
+        "Clickcart: only in legacy",
+        "Corner Grocer: only in legacy",
+        "Fibernet: only in legacy"
+      ]
+    },
+    {
+      "name": "q04_user_lifetime_spend",
+      "model": "reports.rpt_user_lifetime_spend",
+      "status": "match",
+      "legacy_rows": 493,
+      "new_rows": 493,
+      "totals": {
+        "txn_count": [
+          "2000",
+          "2000"
+        ],
+        "net_spend": [
+          "261653.26",
+          "261653.26"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 0,
+      "samples": []
+    },
+    {
+      "name": "q05_fraud_rate_by_category",
+      "model": "reports.rpt_fraud_rate_by_category",
+      "status": "explained",
+      "legacy_rows": 12,
+      "new_rows": 12,
+      "totals": {
+        "txn_count": [
+          "2000",
+          "2000"
+        ],
+        "fraud_count": [
+          "49",
+          "49"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 2,
+      "samples": [
+        "electronics: fraud_rate: legacy=0 new=0.0579",
+        "online_retail: fraud_rate: legacy=0 new=0.0562"
+      ]
+    },
+    {
+      "name": "q06_review_queue_status",
+      "model": "reports.rpt_review_queue_status",
+      "status": "match",
+      "legacy_rows": 2,
+      "new_rows": 2,
+      "totals": {
+        "txn_count": [
+          "2000",
+          "2000"
+        ],
+        "total_amount": [
+          "261855.38",
+          "261855.38"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 0,
+      "samples": []
+    },
+    {
+      "name": "q07_foreign_txn_by_country",
+      "model": "reports.rpt_foreign_txn_by_country",
+      "status": "match",
+      "legacy_rows": 12,
+      "new_rows": 12,
+      "totals": {
+        "txn_count": [
+          "42",
+          "42"
+        ],
+        "total_amount": [
+          "4981.37",
+          "4981.37"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 0,
+      "samples": []
+    },
+    {
+      "name": "q08_refunds_by_merchant",
+      "model": "reports.rpt_refunds_by_merchant",
+      "status": "match",
+      "legacy_rows": 2,
+      "new_rows": 2,
+      "totals": {
+        "refund_count": [
+          "2",
+          "2"
+        ],
+        "refund_amount": [
+          "101.06",
+          "101.06"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 0,
+      "samples": []
+    },
+    {
+      "name": "q09_card_activity",
+      "model": "reports.rpt_card_activity",
+      "status": "match",
+      "legacy_rows": 579,
+      "new_rows": 579,
+      "totals": {
+        "txn_count": [
+          "2000",
+          "2000"
+        ],
+        "total_amount": [
+          "261855.38",
+          "261855.38"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 0,
+      "samples": []
+    },
+    {
+      "name": "q10_hourly_volume",
+      "model": "reports.rpt_hourly_volume",
+      "status": "match",
+      "legacy_rows": 24,
+      "new_rows": 24,
+      "totals": {
+        "txn_count": [
+          "2000",
+          "2000"
+        ],
+        "total_amount": [
+          "261855.38",
+          "261855.38"
+        ]
+      },
+      "total_mismatches": [],
+      "only_in_legacy": 0,
+      "only_in_new": 0,
+      "duplicate_keys_legacy": 0,
+      "duplicate_keys_new": 0,
+      "mismatched_keys": 0,
+      "samples": []
+    }
+  ]
+}
