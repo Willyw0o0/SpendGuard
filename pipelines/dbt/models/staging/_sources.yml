@@ -5,17 +5,38 @@ sources:
     description: Copies of the app database tables, loaded incrementally by pipelines/loader.
     schema: raw
     loaded_at_field: _loaded_at
+    # Freshness: the loader runs every 15 minutes (NFR-1), so 30 minutes means one missed run.
     freshness:
       warn_after: {count: 30, period: minute}
       error_after: {count: 2, period: hour}
     tables:
       - name: users
-        description: Cardholders.
+        description: Cardholders. Holds unmasked names and emails.
+        columns:
+          - name: user_id
+            data_tests: [unique, not_null]
+          - name: email
+            data_tests: [unique, not_null]
       - name: cards
-        description: Payment cards. card_number is a synthetic 16 digit number.
+        description: Payment cards. The loader stores a salted hash and the last 4 digits, never the full number.
+        columns:
+          - name: card_id
+            data_tests: [unique, not_null]
+          - name: card_number_hash
+            data_tests: [unique, not_null]
       - name: merchants
         description: Merchants with a messy statement description and a category.
+        freshness: null  # reference data changes rarely, so no freshness check
+        columns:
+          - name: merchant_id
+            data_tests: [unique, not_null]
       - name: transactions
         description: Purchases and refunds with review workflow fields.
+        columns:
+          - name: transaction_id
+            data_tests: [unique, not_null]
       - name: fraud_labels
         description: Ground truth fraud labels (synthetic stand-in for chargebacks).
+        columns:
+          - name: transaction_id
+            data_tests: [unique, not_null]

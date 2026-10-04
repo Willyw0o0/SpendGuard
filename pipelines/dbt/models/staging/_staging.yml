@@ -2,47 +2,128 @@ version: 2
 
 models:
   - name: stg_users
-    description: Cleaned cardholders.
+    description: Cleaned cardholders, with masked copies of name and email. Restricted schema.
     columns:
       - name: user_id
-        description: Primary key.
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
+      - name: email
+        data_tests: [not_null]
+      - name: email_masked
+        data_tests: [not_null]
+      - name: home_country
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: "{{ var('known_countries') }}"
+      - name: signup_date
+        data_tests: [not_null]
 
   - name: stg_cards
-    description: Cleaned cards. Holds the full card number, so only staging and governance roles read it.
+    description: Cleaned cards. Holds only the card number hash and last 4 digits.
     columns:
       - name: card_id
-        description: Primary key.
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships: {to: ref('stg_users'), field: user_id}
+      - name: card_number_hash
+        data_tests:
+          - unique
+          - not_null
+          - is_hex_of_length: {length: 64}
       - name: card_last4
-        description: Last 4 digits, safe to show.
+        data_tests:
+          - not_null
+          - is_hex_of_length: {length: 4}  # 4 characters, digits only pass this too
+      - name: card_type
+        data_tests:
+          - accepted_values:
+              values: ["credit", "debit"]
+      - name: card_status
+        data_tests:
+          - accepted_values:
+              values: ["active", "blocked"]
 
   - name: stg_merchants
     description: Cleaned merchants with a high risk category flag.
     columns:
       - name: merchant_id
-        description: Primary key.
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
+      - name: merchant_category
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: "{{ var('categories') }}"
+      - name: mcc
+        data_tests: [not_null]
+      - name: merchant_country
+        data_tests:
+          - accepted_values:
+              values: "{{ var('known_countries') }}"
 
   - name: stg_transactions
     description: Cleaned transactions with signed amounts and a UTC date.
     columns:
       - name: transaction_id
-        description: Primary key (UUID text).
-        tests: [unique, not_null]
-      - name: signed_amount
-        description: Amount with refunds negative, so sums give net spend.
+        data_tests: [unique, not_null]
+      - name: card_id
+        data_tests:
+          - not_null
+          - relationships: {to: ref('stg_cards'), field: card_id}
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships: {to: ref('stg_users'), field: user_id}
+      - name: merchant_id
+        data_tests:
+          - not_null
+          - relationships: {to: ref('stg_merchants'), field: merchant_id}
+      - name: amount
+        data_tests:
+          - not_null
+          - positive_value
+          - value_between: {min_value: 0.01, max_value: 100000}
+      - name: currency
+        data_tests:
+          - accepted_values:
+              values: ["USD"]
+      - name: category
+        data_tests:
+          - accepted_values:
+              values: "{{ var('categories') }}"
+      - name: txn_country
+        data_tests:
+          - accepted_values:
+              values: "{{ var('known_countries') }}"
+      - name: device
+        data_tests:
+          - accepted_values:
+              values: ["ios_app", "android_app", "web_desktop", "web_mobile", "pos_terminal"]
       - name: txn_type
-        tests:
+        data_tests:
+          - not_null
           - accepted_values:
               values: ["purchase", "refund"]
+      - name: occurred_at
+        data_tests: [not_null]
       - name: review_status
-        tests:
+        data_tests:
+          - not_null
           - accepted_values:
               values: ["none", "pending", "approved", "flagged"]
+      - name: fraud_score
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
 
   - name: stg_fraud_labels
     description: Ground truth labels.
     columns:
       - name: transaction_id
-        tests: [unique, not_null]
+        data_tests: [unique, not_null]
+      - name: is_fraud
+        data_tests: [not_null]
+      - name: fraud_pattern
+        data_tests:
+          - accepted_values:
+              values: ["velocity_burst", "impossible_travel", "unusual_category", "round_amount_testing"]

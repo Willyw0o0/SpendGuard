@@ -64,7 +64,16 @@ TABLES: dict[str, TableSpec] = {
             [
                 Column("card_id", "text", "VARCHAR"),
                 Column("user_id", "text", "VARCHAR"),
-                Column("card_number", "text", "VARCHAR(16)"),
+                # PII: the full card number never reaches the warehouse. We keep a salted
+                # SHA-256 hash (lets analysts count or join on a card number without seeing it)
+                # and the last 4 digits (what a customer support screen shows).
+                Column(
+                    "card_number_hash",
+                    "text",
+                    "VARCHAR(64)",
+                    "encode(sha256(convert_to(card_number || %(pii_salt)s, 'UTF8')), 'hex')",
+                ),
+                Column("card_last4", "text", "VARCHAR(4)", "right(card_number, 4)"),
                 Column("card_type", "text", "VARCHAR"),
                 Column("status", "text", "VARCHAR"),
                 Column("issued_at", "date", "DATE"),

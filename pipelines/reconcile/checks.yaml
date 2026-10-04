@@ -1,0 +1,88 @@
+# One entry per legacy query. Each check runs the legacy SQL against the app
+# database and reads the dbt rewrite from the warehouse, then compares them.
+#
+# key:       columns that identify a row in both outputs
+# measures:  columns compared row by row (matched on key)
+# totals:    numeric columns summed over all rows and compared
+# known_difference: why the outputs differ on purpose. A check with
+#   differences and no explanation is "unexpected" and fails the run.
+# totals_may_differ: totals the known difference is allowed to change.
+#   Any other total that differs is still "unexpected".
+
+tolerance: 0.01  # money and rates may differ by rounding up to this much
+
+checks:
+  - name: q01_daily_volume
+    model: reports.rpt_daily_volume
+    key: [date_day]
+    measures: [txn_count, total_amount]
+    totals: [txn_count, total_amount]
+    known_difference: >
+      Legacy groups by US Eastern date. The warehouse uses UTC, so transactions
+      between 00:00 and 05:00 UTC move to the next day. Daily rows differ but
+      the totals must match.
+
+  - name: q02_spend_by_category
+    model: reports.rpt_spend_by_category
+    key: [category]
+    measures: [txn_count, net_spend]
+    totals: [txn_count, net_spend]
+    totals_may_differ: [net_spend]
+    known_difference: >
+      Legacy adds refunds to spend. The rewrite subtracts them. The gap per
+      category is two times its refund amount.
+
+  - name: q03_top_merchants
+    model: reports.rpt_top_merchants
+    key: [merchant_name]
+    measures: [txn_count, total_amount]
+    totals: []
+    known_difference: >
+      Legacy groups by merchant name, so every store of a chain merges into one
+      row. The rewrite ranks each store (merchant_id), so a chain can appear
+      more than once and the top 20 lists hold different rows.
+
+  - name: q04_user_lifetime_spend
+    model: reports.rpt_user_lifetime_spend
+    key: [user_id]
+    measures: [txn_count, net_spend]
+    totals: [txn_count, net_spend]
+
+  - name: q05_fraud_rate_by_category
+    model: reports.rpt_fraud_rate_by_category
+    key: [category]
+    measures: [txn_count, fraud_count, fraud_rate]
+    totals: [txn_count, fraud_count]
+    known_difference: >
+      Legacy divides two integers, so Postgres truncates every fraud rate to 0.
+      The rewrite casts to numeric first.
+
+  - name: q06_review_queue_status
+    model: reports.rpt_review_queue_status
+    key: [review_status]
+    measures: [txn_count, total_amount]
+    totals: [txn_count, total_amount]
+
+  - name: q07_foreign_txn_by_country
+    model: reports.rpt_foreign_txn_by_country
+    key: [txn_country]
+    measures: [txn_count, total_amount]
+    totals: [txn_count, total_amount]
+
+  - name: q08_refunds_by_merchant
+    model: reports.rpt_refunds_by_merchant
+    key: [merchant_id]
+    measures: [refund_count, refund_amount]
+    totals: [refund_count, refund_amount]
+
+  - name: q09_card_activity
+    model: reports.rpt_card_activity
+    key: [card_id]
+    measures: [txn_count, total_amount, last_txn_at]
+    totals: [txn_count, total_amount]
+
+  - name: q10_hourly_volume
+    model: reports.rpt_hourly_volume
+    key: [hour_of_day]
+    measures: [txn_count, total_amount]
+    totals: [txn_count, total_amount]

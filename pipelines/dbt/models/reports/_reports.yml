@@ -1,0 +1,123 @@
+version: 2
+
+# dbt rewrites of the 10 legacy queries in pipelines/legacy_sql.
+# Column names match the legacy queries so pipelines/reconcile can compare them.
+
+models:
+  - name: rpt_daily_volume
+    description: Rewrite of q01. Transactions and amount per UTC day.
+    columns:
+      - name: date_day
+        description: UTC date.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: All transactions that day.
+      - name: total_amount
+        description: Sum of amounts, purchases and refunds both positive (as in the legacy report).
+
+  - name: rpt_spend_by_category
+    description: Rewrite of q02. Net spend per category.
+    columns:
+      - name: category
+        description: Spend category.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: All transactions.
+      - name: net_spend
+        description: Purchases minus refunds (USD).
+
+  - name: rpt_top_merchants
+    description: Rewrite of q03. Top 20 merchant locations by purchase volume.
+    columns:
+      - name: merchant_id
+        description: Merchant location id.
+        data_tests: [unique, not_null]
+      - name: merchant_name
+        description: Brand name.
+      - name: txn_count
+        description: Purchases.
+      - name: total_amount
+        description: Purchase volume (USD).
+      - name: spend_rank
+        description: 1 = highest volume.
+
+  - name: rpt_user_lifetime_spend
+    description: Rewrite of q04. Net spend per cardholder.
+    columns:
+      - name: user_id
+        description: Cardholder id.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: All transactions.
+      - name: net_spend
+        description: Purchases minus refunds (USD).
+
+  - name: rpt_fraud_rate_by_category
+    description: Rewrite of q05. Fraud rate per category.
+    columns:
+      - name: category
+        description: Spend category.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: All transactions.
+      - name: fraud_count
+        description: Transactions labeled fraud.
+      - name: fraud_rate
+        description: fraud_count / txn_count, as a decimal fraction.
+
+  - name: rpt_review_queue_status
+    description: Rewrite of q06. Transactions per review status.
+    columns:
+      - name: review_status
+        description: none, pending, approved, or flagged.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: Transactions in the status.
+      - name: total_amount
+        description: Amount in the status (USD).
+
+  - name: rpt_foreign_txn_by_country
+    description: Rewrite of q07. Transactions outside the cardholder's home country.
+    columns:
+      - name: txn_country
+        description: Country where the transaction happened.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: Foreign transactions.
+      - name: total_amount
+        description: Foreign amount (USD).
+
+  - name: rpt_refunds_by_merchant
+    description: Rewrite of q08. Refunds per merchant.
+    columns:
+      - name: merchant_id
+        description: Merchant location id.
+        data_tests: [unique, not_null]
+      - name: refund_count
+        description: Refunds issued.
+      - name: refund_amount
+        description: Refund amount (USD).
+
+  - name: rpt_card_activity
+    description: Rewrite of q09. Activity per card.
+    columns:
+      - name: card_id
+        description: Card id.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: All transactions.
+      - name: total_amount
+        description: Sum of amounts (USD).
+      - name: last_txn_at
+        description: Latest transaction time (UTC).
+
+  - name: rpt_hourly_volume
+    description: Rewrite of q10. Transactions by UTC hour of day.
+    columns:
+      - name: hour_of_day
+        description: Hour 0 to 23, UTC.
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: Transactions in that hour across all days.
+      - name: total_amount
+        description: Amount in that hour (USD).

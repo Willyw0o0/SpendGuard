@@ -26,7 +26,7 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
-from spendguard_loader.loader import EPOCH, extract_sql
+from spendguard_loader.loader import EPOCH, extract_sql, pii_salt
 from spendguard_loader.tables import TABLES
 
 FetchRows = Callable[[str, dict], Iterable[dict]]
@@ -82,7 +82,8 @@ def extract_to_s3(
     low = read_watermark(s3, bucket, table)
     high = now - safety_lag
 
-    rows = list(fetch_rows(extract_sql(spec), {"low": low, "high": high}))
+    params = {"low": low, "high": high, "pii_salt": pii_salt()}
+    rows = list(fetch_rows(extract_sql(spec), params))
     if not rows:
         return {"table": table, "rows": 0, "key": None, "watermark": low.isoformat()}
 

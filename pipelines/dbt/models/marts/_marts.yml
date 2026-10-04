@@ -1,73 +1,318 @@
 version: 2
 
 models:
+  # ---------------- dimensions ----------------
   - name: dim_users
-    description: One row per cardholder.
+    description: One row per cardholder. Name and email are masked. Owner - data platform.
     columns:
       - name: user_id
-        tests: [unique, not_null]
+        description: Cardholder id (primary key).
+        data_tests: [unique, not_null]
+      - name: full_name_masked
+        description: First letter of the name followed by ***. Unmasked name is in pii.pii_users.
+        meta: {pii: masked}
+        data_tests: [not_null]
+      - name: email_masked
+        description: First letter of the email, ****, then the domain.
+        meta: {pii: masked}
+        data_tests: [not_null]
+      - name: home_country
+        description: ISO 3166 two letter country where the cardholder lives.
+      - name: signup_date
+        description: Date the cardholder opened the account.
+      - name: card_count
+        description: Number of cards the cardholder holds.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 10}
+      - name: updated_at
+        description: Last change to the cardholder record in the app database (UTC).
+
   - name: dim_cards
-    description: One row per card. No full card numbers.
+    description: One row per card. No full card numbers. Owner - data platform.
     columns:
       - name: card_id
-        tests: [unique, not_null]
+        description: Card id (primary key).
+        data_tests: [unique, not_null]
+      - name: user_id
+        description: Cardholder who owns the card.
+        data_tests:
+          - relationships: {to: ref('dim_users'), field: user_id}
+      - name: card_number_hash
+        description: Salted SHA-256 hash of the card number. Lets you match a card without seeing its number.
+        meta: {pii: hashed}
+      - name: card_last4
+        description: Last 4 digits of the card number, safe to display.
+        meta: {pii: partial}
+      - name: card_type
+        description: credit or debit.
+      - name: card_status
+        description: active or blocked.
+      - name: issued_at
+        description: Date the card was issued.
+      - name: updated_at
+        description: Last change to the card record in the app database (UTC).
+
   - name: dim_merchants
-    description: One row per merchant.
+    description: One row per merchant location. Owner - data platform.
     columns:
       - name: merchant_id
-        tests: [unique, not_null]
+        description: Merchant id (primary key). Each store of a chain has its own id.
+        data_tests: [unique, not_null]
+      - name: merchant_name
+        description: Brand name, shared by all stores of a chain.
+      - name: merchant_description
+        description: Raw statement text, for example "SQ *TACO HOUSE #4821 AUSTIN TX".
+      - name: merchant_category
+        description: Spend category, for example grocery or gift_cards.
+      - name: mcc
+        description: Four digit Merchant Category Code used by card networks.
+      - name: merchant_country
+        description: ISO country of the merchant.
+      - name: is_high_risk_category
+        description: True for gift_cards, crypto, wire_transfer, and gambling.
+      - name: updated_at
+        description: Last change to the merchant record in the app database (UTC).
+
   - name: dim_date
     description: Calendar with one row per day in the transaction range.
     columns:
       - name: date_day
-        tests: [unique, not_null]
+        description: Calendar date (primary key).
+        data_tests: [unique, not_null]
+      - name: year
+        description: Calendar year.
+      - name: quarter
+        description: Quarter of the year, 1 to 4.
+      - name: month
+        description: Month number, 1 to 12.
+      - name: day_of_month
+        description: Day of the month, 1 to 31.
+      - name: day_of_week
+        description: ISO day of week, Monday = 1 through Sunday = 7.
+      - name: week_start
+        description: Monday of the week the date falls in.
+      - name: month_start
+        description: First day of the month.
 
+  # ---------------- fact ----------------
   - name: fct_transactions
     description: >
       One row per transaction, enriched with label, merchant risk flag, and
-      cardholder home country. Incremental on _loaded_at.
+      cardholder home country. Incremental on _loaded_at. Owner - data platform.
     columns:
       - name: transaction_id
-        tests: [unique, not_null]
+        description: Transaction id, a UUID (primary key).
+        data_tests: [unique, not_null]
+      - name: date_day
+        description: UTC date of the transaction.
+        data_tests:
+          - relationships: {to: ref('dim_date'), field: date_day}
+      - name: occurred_at
+        description: When the card was used (UTC).
+      - name: card_id
+        description: Card charged.
+        data_tests:
+          - relationships: {to: ref('dim_cards'), field: card_id}
       - name: user_id
-        tests:
+        description: Cardholder.
+        data_tests:
           - relationships: {to: ref('dim_users'), field: user_id}
       - name: merchant_id
-        tests:
+        description: Merchant location.
+        data_tests:
           - relationships: {to: ref('dim_merchants'), field: merchant_id}
-      - name: date_day
-        tests:
-          - relationships: {to: ref('dim_date'), field: date_day}
+      - name: category
+        description: Spend category of the merchant.
+      - name: is_high_risk_category
+        description: True when the merchant category is high risk.
+      - name: txn_country
+        description: Country where the transaction happened.
+      - name: home_country
+        description: Cardholder's home country.
+      - name: is_foreign
+        description: True when txn_country differs from home_country.
+      - name: device
+        description: Channel used, for example ios_app or pos_terminal.
+      - name: txn_type
+        description: purchase or refund.
+      - name: original_transaction_id
+        description: For refunds, the purchase being refunded. Null for purchases.
+      - name: amount
+        description: Amount in USD, always positive.
+        data_tests: [not_null, positive_value]
+      - name: signed_amount
+        description: Amount with refunds negative. Sum it to get net spend.
+      - name: review_status
+        description: none, pending (in the review queue), approved, or flagged (confirmed fraud).
+      - name: review_reasons
+        description: Comma separated rules that sent the transaction to review.
+      - name: is_rule_flagged
+        description: True when any review rule fired.
+      - name: queued_at
+        description: When the transaction entered the review queue.
+      - name: reviewed_at
+        description: When an analyst made a decision.
+      - name: reviewed_by
+        description: Username of the analyst who decided.
       - name: review_minutes
-        description: Minutes from entering the queue to an analyst decision. Null while open.
+        description: Minutes from queued_at to reviewed_at. Null while still open.
+      - name: fraud_score
+        description: Model fraud probability, 0 to 1. Filled in from Phase 6.
+      - name: is_fraud
+        description: Ground truth label. True means the transaction was fraud.
+      - name: fraud_pattern
+        description: Which synthetic fraud pattern produced the transaction, if fraud.
+      - name: updated_at
+        description: Last change in the app database (UTC).
+      - name: txn_loaded_at
+        description: When the loader wrote the transaction to the warehouse. Drives incremental builds.
+      - name: label_loaded_at
+        description: When the loader wrote the label to the warehouse.
+      - name: fct_built_at
+        description: When dbt last wrote this row.
 
+  # ---------------- reporting marts ----------------
   - name: mart_spend_by_category
-    description: Daily spend per category. Incremental at day grain.
-    tests:
+    description: Daily spend per category. Incremental at day grain. Owner - finance analytics.
+    data_tests:
       - unique_combination:
           columns: [date_day, category]
     columns:
+      - name: date_day
+        description: UTC date.
+      - name: category
+        description: Spend category.
+      - name: txn_count
+        description: All transactions, purchases and refunds.
+      - name: purchase_count
+        description: Purchases only.
+      - name: refund_count
+        description: Refunds only.
+      - name: gross_spend
+        description: Sum of purchases (USD).
+      - name: refund_amount
+        description: Sum of refunds (USD).
       - name: net_spend
-        description: Purchases minus refunds.
+        description: Purchases minus refunds (USD).
+      - name: avg_ticket
+        description: Average purchase amount (USD).
+      - name: active_cards
+        description: Distinct cards used that day in the category.
+      - name: fraud_count
+        description: Transactions labeled fraud.
+      - name: fraud_amount
+        description: USD amount of transactions labeled fraud.
+      - name: built_at
+        description: When dbt last rebuilt this day.
 
   - name: mart_spend_by_user
-    description: Lifetime and last 30 day spend per cardholder.
+    description: Lifetime and last 30 day spend per cardholder. Owner - marketing analytics.
     columns:
       - name: user_id
-        tests: [unique, not_null]
+        description: Cardholder id (primary key).
+        data_tests: [unique, not_null]
+      - name: home_country
+        description: Cardholder's home country.
+      - name: card_count
+        description: Cards held.
+      - name: txn_count
+        description: All transactions.
+      - name: net_spend
+        description: Lifetime purchases minus refunds (USD).
+      - name: net_spend_30d
+        description: Net spend in the 30 days before the newest transaction in the data.
+      - name: avg_ticket
+        description: Average purchase amount (USD).
+      - name: distinct_merchants
+        description: Distinct merchant locations used.
+      - name: distinct_countries
+        description: Distinct countries transacted in.
+      - name: foreign_txn_count
+        description: Transactions outside the home country.
+      - name: fraud_txn_count
+        description: Transactions labeled fraud.
+      - name: first_txn_at
+        description: First transaction time (UTC).
+      - name: last_txn_at
+        description: Latest transaction time (UTC).
+      - name: spend_rank
+        description: Rank by net_spend, 1 = highest.
 
   - name: mart_merchant_risk
-    description: Fraud rate and risk tier per merchant.
+    description: Fraud exposure and risk tier per merchant location. Owner - risk analytics.
     columns:
       - name: merchant_id
-        tests: [unique, not_null]
+        description: Merchant id (primary key).
+        data_tests: [unique, not_null]
+      - name: merchant_name
+        description: Brand name.
+      - name: merchant_category
+        description: Spend category.
+      - name: merchant_country
+        description: Merchant country.
+      - name: is_high_risk_category
+        description: True for high risk categories.
+      - name: txn_count
+        description: Purchases at the merchant.
+      - name: total_amount
+        description: Purchase volume (USD).
+      - name: avg_amount
+        description: Average purchase (USD).
+      - name: fraud_count
+        description: Purchases labeled fraud.
+      - name: fraud_amount
+        description: USD amount labeled fraud.
+      - name: fraud_rate
+        description: fraud_count / txn_count.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
+      - name: review_rate
+        description: Share of purchases sent to the review queue.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
+      - name: analyst_flagged_count
+        description: Purchases an analyst flagged as fraud.
+      - name: distinct_cards
+        description: Distinct cards used at the merchant.
       - name: risk_tier
-        tests:
+        description: high (fraud rate 10% or more), medium (2% or more), low, or insufficient_data (under merchant_min_txns purchases).
+        data_tests:
           - accepted_values:
               values: ["low", "medium", "high", "insufficient_data"]
 
   - name: mart_fraud_review
-    description: Daily review queue volume, speed, and rule precision and recall.
+    description: Daily review queue volume, speed, and rule precision and recall. Owner - fraud operations.
     columns:
       - name: date_day
-        tests: [unique, not_null]
+        description: UTC date (primary key).
+        data_tests: [unique, not_null]
+      - name: txn_count
+        description: Purchases that day.
+      - name: queued_count
+        description: Purchases sent to review.
+      - name: reviewed_count
+        description: Queued purchases with a decision.
+      - name: open_count
+        description: Queued purchases still pending.
+      - name: approved_count
+        description: Decisions that cleared the purchase.
+      - name: flagged_count
+        description: Decisions that confirmed fraud.
+      - name: avg_review_minutes
+        description: Average minutes from queue to decision.
+      - name: fraud_count
+        description: Purchases labeled fraud.
+      - name: true_positives
+        description: Fraud purchases the rules sent to review.
+      - name: false_positives
+        description: Legitimate purchases the rules sent to review.
+      - name: missed_fraud
+        description: Fraud purchases the rules did not catch.
+      - name: rule_precision
+        description: true_positives / queued_count. Share of queue that is real fraud.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
+      - name: rule_recall
+        description: true_positives / fraud_count. Share of fraud the rules catch.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}

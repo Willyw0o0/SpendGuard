@@ -64,16 +64,20 @@ def wait_for(check, timeout: float = 30, interval: float = 0.5):
 
 
 def fresh_ids(events: list[dict]) -> list[dict]:
-    """Give events new ids so the test can run again on the same database."""
+    """Give events new ids so the test can run again on the same database.
+
+    Refunds whose purchase is not in this batch are dropped. Pointing them at a
+    made up id would leave orphan refunds that fail the warehouse data tests.
+    """
     mapping = {e["transaction_id"]: str(uuid.uuid4()) for e in events}
     out = []
     for e in events:
+        original = e["original_transaction_id"]
+        if original and original not in mapping:
+            continue
         e = {**e, "transaction_id": mapping[e["transaction_id"]]}
-        if e["original_transaction_id"]:
-            # Keep refunds linked, or point at a fresh id if the purchase is not in this batch.
-            e["original_transaction_id"] = mapping.get(
-                e["original_transaction_id"], str(uuid.uuid4())
-            )
+        if original:
+            e["original_transaction_id"] = mapping[original]
         out.append(e)
     return out
 

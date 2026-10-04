@@ -65,6 +65,7 @@ x-airflow: &airflow
     WAREHOUSE_DB: ${WAREHOUSE_DB}
     WAREHOUSE_TARGET: ${WAREHOUSE_TARGET}
     LOADER_SAFETY_LAG_SECONDS: ${LOADER_SAFETY_LAG_SECONDS}
+    PII_HASH_SALT: ${PII_HASH_SALT}
   volumes:
     - ./pipelines/airflow/dags:/opt/airflow/dags:ro
     - ./pipelines/airflow/tests:/opt/airflow/tests:ro

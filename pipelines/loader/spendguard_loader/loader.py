@@ -59,6 +59,15 @@ def extract_sql(spec: TableSpec) -> str:
     )
 
 
+def pii_salt() -> str:
+    """Secret salt for hashing card numbers. Without a salt, the hash of every
+    possible 16 digit number could be precomputed and reversed."""
+    salt = os.environ.get("PII_HASH_SALT", "")
+    if len(salt) < 8:
+        raise RuntimeError("PII_HASH_SALT must be set (at least 8 characters)")
+    return salt
+
+
 def load_table(
     spec: TableSpec,
     source_dsn: str,
@@ -75,7 +84,8 @@ def load_table(
             # pulling the whole result into memory at once.
             with src.cursor(name=f"extract_{spec.name}") as cur:
                 cur.itersize = batch_size
-                cur.execute(extract_sql(spec), {"low": before or EPOCH, "high": high})
+                params = {"low": before or EPOCH, "high": high, "pii_salt": pii_salt()}
+                cur.execute(extract_sql(spec), params)
                 wm_index = spec.column_names.index(spec.watermark_column)
                 count, after = target.load(spec, cur, wm_index)
     except Exception as exc:
