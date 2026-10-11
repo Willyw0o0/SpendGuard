@@ -5,13 +5,16 @@ COMPOSE := docker compose
 PYTHON  ?= python3
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse reconcile data-dictionary compose-check
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry test-go test-alerts compose-check
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
 
-env: ## Create .env from .env.example if it does not exist
+env: ## Create .env from .env.example, or add settings that later phases introduced
 	@test -f .env || (cp .env.example .env && echo "Created .env from .env.example")
+	@awk -F= '/^[A-Z_]+=/ {print $$1}' .env.example | while read key; do \
+		grep -q "^$$key=" .env || (grep "^$$key=" .env.example >> .env && echo "Added $$key to .env"); \
+	done
 
 setup: env ## Install dev tools and git hooks
 	$(PYTHON) -m pip install -r requirements-dev.txt
@@ -22,6 +25,9 @@ up: env ## Build and start the core stack, wait until it is healthy
 
 up-pipelines: env ## Start the core stack plus Airflow (UI at http://localhost:8081)
 	$(COMPOSE) --profile pipelines up -d --build --wait
+
+up-telemetry: env ## Core stack plus collector, Prometheus (:9090), and Grafana (:3000)
+	$(COMPOSE) --profile telemetry up -d --build --wait
 
 up-full: env ## Start every service, including optional profiles
 	$(COMPOSE) --profile full up -d --wait
@@ -70,6 +76,18 @@ reconcile: ## Compare legacy SQL with dbt rewrites, write docs/reports/reconcili
 
 data-dictionary: ## Regenerate docs/data_dictionary.md, fail if a warehouse column has no description
 	@set -a; . ./.env; set +a; $(PYTHON) scripts/data_dictionary.py
+
+check-telemetry: ## Assert Prometheus scrapes every target and every dashboard query runs
+	@set -a; . ./.env; set +a; $(PYTHON) scripts/check_telemetry.py
+
+test-go: ## Run Go tests for the metrics collector (in a Go container, no local Go needed)
+	docker run --rm -v "$(CURDIR)/services/collector-go:/src" -w /src golang:1.23.4-alpine3.20 go test ./...
+
+test-alerts: ## Validate Prometheus config and run the alert rule unit tests with promtool
+	docker run --rm -v "$(CURDIR)/dashboards/prometheus:/etc/prometheus:ro" -w /etc/prometheus \
+		--entrypoint promtool prom/prometheus:v2.55.1 check config prometheus.yml
+	docker run --rm -v "$(CURDIR)/dashboards/prometheus:/etc/prometheus:ro" -w /etc/prometheus \
+		--entrypoint promtool prom/prometheus:v2.55.1 test rules alerts_test.yml
 
 demo: up ## End to end: seed, stream 2000 transactions, load warehouse, build marts, show results
 	$(COMPOSE) --profile demo build generator

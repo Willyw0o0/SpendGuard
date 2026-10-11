@@ -1,0 +1,178 @@
+# Unit tests for alerts.yml. Run: make test-alerts
+#
+# Each test feeds made up time series to the rules and checks which alerts
+# fire at a given time. Series notation: "a+bxN" means start at a, add b each
+# step, N steps. "_" means no sample. Step is the interval below.
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # Lag of 20 minutes held for 10 minutes: breach. Lag of 10 minutes: no alert.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_pipeline_lag_seconds{table="transactions"}'
+        values: "1200x15"
+      - series: 'spendguard_pipeline_lag_seconds{table="users"}'
+        values: "600x15"
+    alert_rule_test:
+      - eval_time: 3m  # still inside the 5 minute "for" window
+        alertname: FreshnessSLABreach
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: FreshnessSLABreach
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              table: transactions
+            exp_annotations:
+              summary: "Warehouse table transactions is 20m 0s behind the app"
+              description: >
+                NFR-1 says the warehouse stays within 15 minutes of the app database.
+                Check the spendguard_ingest DAG and the loader logs (raw._load_runs).
+
+  # Lag that recovers before the "for" window ends never fires.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_pipeline_lag_seconds{table="transactions"}'
+        values: "1200x3 0x10"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: FreshnessSLABreach
+        exp_alerts: []
+
+  # Failures: counters for the loader and an Airflow DAG.
+  # 1 failure in the hour: PipelineFailed only. 3 failures: spike too.
+  - interval: 5m
+    input_series:
+      - series: 'spendguard_pipeline_failures_total{component="loader",name="transactions"}'
+        values: "0 0 1 1 1 1 1 1 1 1 1 1 1"
+      - series: 'spendguard_pipeline_failures_total{component="airflow",name="spendguard_transform"}'
+        values: "0 0 0 0 0 0 2 2 2 2 2 2 2"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: PipelineFailureSpike
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: PipelineFailed
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              component: loader
+              name: transactions
+            exp_annotations:
+              summary: "loader transactions failed in the last 15 minutes"
+      - eval_time: 35m
+        alertname: PipelineFailureSpike
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "3 pipeline failures in the last hour"
+              description: >
+                Several failures close together usually mean a shared cause (database
+                down, bad deploy). See ops.pipeline_alerts and raw._load_runs.
+
+  # API: 10% of requests return 500 for 10 minutes.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_api_request_duration_seconds_count{endpoint="/transactions",method="GET",status="200"}'
+        values: "0+90x15"
+      - series: 'spendguard_api_request_duration_seconds_count{endpoint="/transactions",method="GET",status="500"}'
+        values: "0+10x15"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: APIErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: "10% of API requests fail with 5xx"
+
+  # API latency: every request takes between 0.5 and 1 second.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_api_request_duration_seconds_bucket{le="0.25"}'
+        values: "0x20"
+      - series: 'spendguard_api_request_duration_seconds_bucket{le="0.5"}'
+        values: "0x20"
+      - series: 'spendguard_api_request_duration_seconds_bucket{le="1.0"}'
+        values: "0+60x20"
+      - series: 'spendguard_api_request_duration_seconds_bucket{le="+Inf"}'
+        values: "0+60x20"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: APIHighLatency
+        exp_alerts: []
+      - eval_time: 18m
+        alertname: APIHighLatency
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "API p95 latency is 975ms (target under 500ms)"
+
+  # Dead letters: 12 bad events in 10 minutes.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_consumer_messages_total{outcome="dead_lettered"}'
+        values: "0 0 0 0 0 4 8 12 12 12 12"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: DeadLetterSpike
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "12 events sent to the dead letter topic in 15 minutes"
+              description: Inspect transactions.dlq in Redpanda Console (make up-tools, port 8080).
+
+  # Consumer stalled: last message at t=0, API keeps publishing.
+  # Same consumer silence with no API traffic is fine (nothing to consume).
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_consumer_last_message_timestamp_seconds{job="consumer"}'
+        values: "0x20"
+      - series: 'spendguard_api_events_published_total{outcome="ok",topic="transactions.raw"}'
+        values: "0+5x20"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: ConsumerStalled
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: ConsumerStalled
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: consumer
+            exp_annotations:
+              summary: "Stream consumer stalled while the API is still publishing"
+              description: The review queue goes stale. Check the consumer container logs.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_consumer_last_message_timestamp_seconds{job="consumer"}'
+        values: "0x20"
+      - series: 'spendguard_api_events_published_total{outcome="ok",topic="transactions.raw"}'
+        values: "0x20"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ConsumerStalled
+        exp_alerts: []
+
+  # Collector cannot read the warehouse for 3 minutes.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_collector_up{database="warehouse"}'
+        values: "1 0 0 0 0 0"
+      - series: 'spendguard_collector_up{database="app"}'
+        values: "1 1 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: CollectorCannotReadDatabase
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              database: warehouse
+            exp_annotations:
+              summary: "Metrics collector cannot read the warehouse database"

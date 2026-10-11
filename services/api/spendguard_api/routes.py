@@ -15,6 +15,7 @@ from . import repository as repo
 from .auth import ANY_ROLE, check_login, create_token, require_role
 from .errors import ApiError
 from .events import PublishError
+from .observability import EVENTS_PUBLISHED
 from .schemas import (
     CardIn,
     CardPatch,
@@ -251,8 +252,16 @@ def create_transaction():
     try:
         # Key by card id: Kafka keeps order within a key, so one card's
         # events are always processed in the order they happened.
-        current_app.config["PUBLISHER"].publish(settings.topic, txn.card_id, txn.to_event())
+        # The request id rides along as a header so the consumer can log it.
+        current_app.config["PUBLISHER"].publish(
+            settings.topic,
+            txn.card_id,
+            txn.to_event(),
+            headers={"request_id": g.get("request_id", "")},
+        )
+        EVENTS_PUBLISHED.labels(settings.topic, "ok").inc()
     except PublishError as exc:
+        EVENTS_PUBLISHED.labels(settings.topic, "error").inc()
         raise ApiError(
             503, "stream_unavailable", "Could not queue the transaction. Try again."
         ) from exc

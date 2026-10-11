@@ -200,3 +200,18 @@ def test_no_em_dashes_in_docs():
     # House style: plain punctuation only.
     for path in [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md")]:
         assert "—" not in path.read_text(), f"em dash in {path.relative_to(ROOT)}"
+
+
+def test_json_logging_module_copies_are_identical():
+    """Each Python image has its own copy of jsonlog.py. They must not drift."""
+    copies = sorted(ROOT.glob("*/*/spendguard_*/jsonlog.py"))
+    assert len(copies) == 4, copies
+    first = copies[0].read_text()
+    for path in copies[1:]:
+        assert path.read_text() == first, f"{path} differs from {copies[0]}, copy the change"
+
+
+def test_services_use_json_logging():
+    """No entry point should fall back to plain basicConfig logging."""
+    for path in ROOT.glob("*/*/spendguard_*/*.py"):
+        assert "logging.basicConfig" not in path.read_text(), path

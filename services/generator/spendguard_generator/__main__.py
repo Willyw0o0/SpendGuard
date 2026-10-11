@@ -17,13 +17,20 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 from .client import ApiClient
 from .generator import DEFAULT_START, TransactionGenerator
+from .jsonlog import log_context, new_id, setup_logging
 
 log = logging.getLogger("generator")
+
+
+def parse_start(value: str) -> datetime:
+    """Parse --start. A date without a timezone means UTC (the API rejects naive times)."""
+    start = datetime.fromisoformat(value)
+    return start if start.tzinfo else start.replace(tzinfo=UTC)
 
 
 def build_generator(args: argparse.Namespace) -> TransactionGenerator:
@@ -31,7 +38,7 @@ def build_generator(args: argparse.Namespace) -> TransactionGenerator:
         seed=args.seed,
         n_users=args.users,
         fraud_share=args.fraud_share,
-        start=datetime.fromisoformat(args.start),
+        start=parse_start(args.start),
     )
 
 
@@ -118,9 +125,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    setup_logging("generator")
     args = parse_args(argv)
-    args.func(args)
+    # One run id per invocation, on every log line, so a run can be found in the logs.
+    with log_context(run_id=new_id(), command=args.command):
+        args.func(args)
     return 0
 
 

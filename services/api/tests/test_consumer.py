@@ -16,8 +16,11 @@ SETTINGS = Settings(jwt_secret="x" * 20, consumer_max_retries=3)
 class FakeMessage:
     """Mimics the few methods of confluent_kafka.Message we use."""
 
-    def __init__(self, value: bytes, key: bytes = b"crd_00001_1"):
-        self._value, self._key = value, key
+    def __init__(self, value: bytes, key: bytes = b"crd_00001_1", headers=None):
+        self._value, self._key, self._headers = value, key, headers
+
+    def headers(self):
+        return self._headers
 
     def value(self):
         return self._value
@@ -127,3 +130,57 @@ def test_successful_write_outcomes(monkeypatch, is_new, expected):
     pub = FakePublisher()
     assert consumer.handle_message(msg_for(VALID_TXN), None, pub, SETTINGS) == expected
     assert pub.events == []  # nothing dead lettered
+
+
+def metric(name: str, labels: dict | None = None) -> float:
+    from prometheus_client import REGISTRY
+
+    return REGISTRY.get_sample_value(name, labels or {}) or 0.0
+
+
+def test_outcomes_and_retries_are_counted(monkeypatch):
+    calls = []
+
+    def flaky(db, event):
+        calls.append(1)
+        if len(calls) == 1:
+            raise psycopg.OperationalError("blip")
+        return True
+
+    monkeypatch.setattr(consumer, "write_event", flaky)
+    written = metric("spendguard_consumer_messages_total", {"outcome": "written"})
+    retries = metric("spendguard_consumer_retries_total")
+    consumer.handle_message(
+        msg_for(VALID_TXN), None, FakePublisher(), SETTINGS, sleep=lambda s: None
+    )
+    assert metric("spendguard_consumer_messages_total", {"outcome": "written"}) == written + 1
+    assert metric("spendguard_consumer_retries_total") == retries + 1
+    assert metric("spendguard_consumer_last_message_timestamp_seconds") > 0
+
+
+def test_request_id_from_kafka_header_is_logged():
+    import io
+    import logging
+
+    from spendguard_api.jsonlog import JsonFormatter
+
+    buf = io.StringIO()
+    handler = logging.StreamHandler(buf)
+    handler.setFormatter(JsonFormatter("consumer"))
+    logger = logging.getLogger("consumer")
+    logger.addHandler(handler)
+    try:
+        msg = FakeMessage(b"garbage", headers=[("request_id", b"req-123")])
+        consumer.handle_message(msg, None, FakePublisher(), SETTINGS)
+    finally:
+        logger.removeHandler(handler)
+    line = json.loads(buf.getvalue().splitlines()[-1])
+    assert line["request_id"] == "req-123"  # same id the API logged
+    assert line["offset"] == 7
+    assert line["level"] == "error"
+    assert line["service"] == "consumer"
+
+
+def test_message_request_id_falls_back_to_new_id():
+    assert consumer.message_request_id(FakeMessage(b"x", headers=[("request_id", b"abc")])) == "abc"
+    assert len(consumer.message_request_id(FakeMessage(b"x"))) == 16

@@ -78,28 +78,31 @@ def to_markdown(results: list[Result], generated_at: datetime, snapshot: dict) -
 
 
 def to_json(results: list[Result], generated_at: datetime, snapshot: dict) -> str:
-    return json.dumps(
-        {
-            "generated_at": generated_at.isoformat(),
-            "snapshot": snapshot,
-            "checks": [
-                {
-                    "name": r.check.name,
-                    "model": r.check.model,
-                    "status": r.status,
-                    "legacy_rows": r.legacy_rows,
-                    "new_rows": r.new_rows,
-                    "totals": {c: [str(a), str(b)] for c, (a, b) in r.totals.items()},
-                    "total_mismatches": r.total_mismatches,
-                    "only_in_legacy": len(r.only_in_legacy),
-                    "only_in_new": len(r.only_in_new),
-                    "duplicate_keys_legacy": len(r.duplicate_keys_legacy),
-                    "duplicate_keys_new": len(r.duplicate_keys_new),
-                    "mismatched_keys": r.mismatched_keys,
-                    "samples": r.samples,
-                }
-                for r in results
-            ],
-        },
-        indent=2,
+    return (
+        json.dumps(
+            {
+                "generated_at": generated_at.isoformat(),
+                "snapshot": snapshot,
+                "checks": [
+                    {
+                        "name": r.check.name,
+                        "model": r.check.model,
+                        "status": r.status,
+                        "legacy_rows": r.legacy_rows,
+                        "new_rows": r.new_rows,
+                        "totals": {c: [str(a), str(b)] for c, (a, b) in r.totals.items()},
+                        "total_mismatches": r.total_mismatches,
+                        "only_in_legacy": len(r.only_in_legacy),
+                        "only_in_new": len(r.only_in_new),
+                        "duplicate_keys_legacy": len(r.duplicate_keys_legacy),
+                        "duplicate_keys_new": len(r.duplicate_keys_new),
+                        "mismatched_keys": r.mismatched_keys,
+                        "samples": r.samples,
+                    }
+                    for r in results
+                ],
+            },
+            indent=2,
+        )
+        + "\n"
     )

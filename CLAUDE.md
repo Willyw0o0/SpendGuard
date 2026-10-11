@@ -35,6 +35,10 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make test-dags` | DAG integrity tests inside the Airflow image |
 | `make reconcile` | Compare legacy SQL with dbt rewrites, write the report (needs `make setup`) |
 | `make data-dictionary` | Regenerate `docs/data_dictionary.md`, fail on undocumented columns |
+| `make up-telemetry` | Core stack plus collector, Prometheus (9090), Grafana (3000) |
+| `make check-telemetry` | Assert every scrape target is up and every dashboard query runs |
+| `make test-go` | Go tests for the collector (in a Go container) |
+| `make test-alerts` | promtool config check and alert rule unit tests |
 | `make compose-check` | Validate docker-compose.yml |
 | `pre-commit run --all-files` | Run every git hook by hand |
 
@@ -71,5 +75,8 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - A new difference between a legacy query and its rewrite needs a `known_difference` in `pipelines/reconcile/checks.yaml`.
 - After a loader schema change (for example Phase 3 card hashing), run `make reset` so the warehouse tables are recreated.
 - dbt models must use cross database macros so they run on Postgres and Snowflake. Changing incremental model logic needs `dbt build --full-refresh` once.
+- Logging: call `setup_logging("<service>")` from `jsonlog.py` at startup. Never `logging.basicConfig`. Pass fields with `extra={...}` and ids with `log_context(...)`. The four `jsonlog.py` copies must stay identical.
+- Metrics: names start with `spendguard_`, counters end in `_total`, units in the name (`_seconds`). Label with route patterns, never raw ids. New alerts need a promtool test in `dashboards/prometheus/alerts_test.yml`.
+- Dashboards are JSON files in `dashboards/grafana/dashboards`. Edits in the Grafana UI are not saved.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.

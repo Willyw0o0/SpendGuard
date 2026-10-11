@@ -7,7 +7,6 @@ be passed in, which lets tests swap the real stream for a fake one.
 from __future__ import annotations
 
 import datetime as dt
-import logging
 import uuid
 from decimal import Decimal
 
@@ -17,6 +16,7 @@ from flask.json.provider import DefaultJSONProvider
 from .config import Settings
 from .db import Database
 from .errors import register_error_handlers
+from .jsonlog import setup_logging
 
 
 class JSONProvider(DefaultJSONProvider):
@@ -42,7 +42,7 @@ def create_app(
 ) -> Flask:
     settings = settings or Settings()
     settings.validate()
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    setup_logging("api")
 
     app = Flask(__name__)
     app.json = JSONProvider(app)
@@ -65,4 +65,7 @@ def create_app(
         view_func=AuthGraphQLView.as_view("graphql", schema=schema, graphql_ide="graphiql"),
     )
     register_error_handlers(app)
+    from . import observability
+
+    observability.init_app(app)
     return app
