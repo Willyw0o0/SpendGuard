@@ -23,3 +23,5 @@ One page per major decision. Each doc uses the same four sections:
 | 012 | [PII handling in the warehouse](012-pii-handling.md) | 3 | Accepted |
 | 013 | [Data quality testing strategy](013-data-quality-testing.md) | 3 | Accepted |
 | 014 | [Migrating legacy reports with reconciliation](014-legacy-reconciliation.md) | 3 | Accepted |
+| 015 | [Pipeline telemetry with a Go exporter, Prometheus, and Grafana](015-telemetry.md) | 4 | Accepted |
+| 016 | [Structured JSON logs with request and run ids](016-structured-logging.md) | 4 | Accepted |

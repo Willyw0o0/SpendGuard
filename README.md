@@ -12,7 +12,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | 1 | Ingestion and API: generator, REST, GraphQL, JWT, Redpanda, DLQ | Done |
 | 2 | Warehouse and pipelines: incremental loader, dbt, Airflow, AWS serverless | Done |
 | 3 | Data quality and reconciliation: dbt tests, PII masking, legacy SQL parity | Done |
-| 4 | Telemetry | Planned |
+| 4 | Telemetry: Go metrics exporter, Prometheus, Grafana, alerts, JSON logs | Done |
 | 5 | Dashboards and reports | Planned |
 | 6 | Machine learning | Planned |
 | 7 | LLM assistant | Planned |
@@ -35,7 +35,11 @@ flowchart LR
     wh --> superset[Superset]
     wh --> assistant[LLM assistant]
     wh --> ml[ML training]
-    collector[Go collector] --> prom[Prometheus] --> grafana[Grafana]
+    app --> collector[Go collector]
+    wh --> collector
+    collector --> prom[Prometheus] --> grafana[Grafana]
+    api -. metrics .-> prom
+    consumer -. metrics .-> prom
     web[React portal] --> api
     web --> assistant
 ```
@@ -56,6 +60,8 @@ make help                # list every command
 After `make up`, the API is at http://localhost:8000. GraphiQL (a GraphQL editor) is at http://localhost:8000/graphql. Log in with the admin or analyst account from `.env`. See [services/api/README.md](services/api/README.md) for endpoints.
 
 Run the scheduled pipelines with `make up-pipelines`, then open Airflow at http://localhost:8081. Warehouse details and the Snowflake switch are in [pipelines/dbt/README.md](pipelines/dbt/README.md).
+
+Telemetry: `make up-telemetry`, then open Grafana at http://localhost:3000 (pipeline health and API latency dashboards) and Prometheus at http://localhost:9090. See [dashboards/README.md](dashboards/README.md).
 
 Data quality: the latest [reconciliation report](docs/reports/reconciliation_report.md), the [data dictionary](docs/data_dictionary.md), and the [governance doc](docs/governance.md) (PII, roles, retention).
 

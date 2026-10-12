@@ -202,3 +202,12 @@ def test_refunds_link_to_an_earlier_purchase_and_never_exceed_it(events):
         assert original["card_id"] == r["card_id"]
         assert original["occurred_at"] < r["occurred_at"]
         assert Decimal(r["amount"]) <= Decimal(original["amount"])
+
+
+def test_start_without_timezone_means_utc():
+    from datetime import UTC, datetime
+
+    from spendguard_generator.__main__ import parse_start
+
+    assert parse_start("2026-11-10") == datetime(2026, 11, 10, tzinfo=UTC)
+    assert parse_start("2026-11-10T05:00:00+00:00").tzinfo is not None

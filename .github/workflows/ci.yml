@@ -1,6 +1,7 @@
 # Continuous integration: runs on every push and pull request.
 # Jobs: lint, unit tests, and a compose job that starts the stack and runs
-# database and end to end tests. Later phases add Go, TypeScript, dbt, and Terraform.
+# database and end to end tests. Go tests and Prometheus alert rule tests run
+# in their own jobs. Later phases add TypeScript and Terraform.
 name: ci
 
 on:
@@ -38,6 +39,29 @@ jobs:
       - name: Unit tests (no services needed)
         run: python -m pytest -m "not db and not integration"
 
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/collector-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/collector-go/go.mod
+          cache-dependency-path: services/collector-go/go.sum
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prometheus config check and alert rule unit tests (promtool)
+        run: make test-alerts
+
   compose:
     runs-on: ubuntu-latest
     steps:
@@ -68,6 +92,15 @@ jobs:
         with:
           name: reconciliation-report
           path: docs/reports/
+      - name: Telemetry stack (collector, Prometheus, Grafana) and dashboard queries
+        run: make up-telemetry && make check-telemetry
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/collector-go/go.mod
+          cache-dependency-path: services/collector-go/go.sum
+      - name: Collector queries against the demo databases
+        working-directory: services/collector-go
+        run: set -a && . ../../.env && set +a && COLLECTOR_TEST_DB=1 go test -run TestPostgresStore ./...
       - name: Airflow DAG integrity tests
         run: make test-dags
       - name: Show service status and logs

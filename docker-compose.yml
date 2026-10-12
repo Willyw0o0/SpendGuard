@@ -30,6 +30,8 @@ x-app-env: &app-env
   JWT_SECRET: ${JWT_SECRET}
   JWT_EXPIRES_MINUTES: ${JWT_EXPIRES_MINUTES}
   CONSUMER_MAX_RETRIES: ${CONSUMER_MAX_RETRIES}
+  LOG_FORMAT: ${LOG_FORMAT}
+  LOG_LEVEL: ${LOG_LEVEL}
 
 # Settings shared by the Airflow services. Airflow keeps its own metadata in
 # an "airflow" database on the same Postgres server.
@@ -151,7 +153,10 @@ services:
 
   api:
     image: spendguard-api:dev
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # Gunicorn workers share metrics through files here (see gunicorn.conf.py).
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus-metrics
     ports:
       - "${API_PORT}:8000"
     depends_on:
@@ -166,7 +171,9 @@ services:
   consumer:
     image: spendguard-api:dev
     command: ["python", "-m", "spendguard_api.consumer"]
-    environment: *app-env
+    environment:
+      <<: *app-env
+      CONSUMER_METRICS_PORT: "9101"  # Prometheus scrapes consumer:9101 inside the network
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -192,6 +199,8 @@ services:
       GENERATOR_USERS: ${GENERATOR_USERS}
       GENERATOR_RATE_PER_SEC: ${GENERATOR_RATE_PER_SEC}
       GENERATOR_FRAUD_SHARE: ${GENERATOR_FRAUD_SHARE}
+      LOG_FORMAT: ${LOG_FORMAT}
+      LOG_LEVEL: ${LOG_LEVEL}
     depends_on:
       api:
         condition: service_healthy
@@ -257,8 +266,88 @@ services:
       timeout: 5s
       retries: 30
 
+  # ---------- Telemetry (Phase 4) ----------
+
+  # Go exporter: reads pipeline state from both databases on every scrape.
+  collector:
+    build: ./services/collector-go
+    image: spendguard-collector:dev
+    profiles: ["telemetry", "full"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      APP_DB: ${APP_DB}
+      WAREHOUSE_DB: ${WAREHOUSE_DB}
+      COLLECTOR_PORT: "9105"
+      LOG_LEVEL: ${LOG_LEVEL}
+    ports:
+      - "9105:9105"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # The image has no shell or curl, so the binary checks its own /healthz.
+      test: ["CMD", "/collector", "healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["telemetry", "full"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle  # lets `make telemetry-reload` reload rules without a restart
+    volumes:
+      - ./dashboards/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT}:9090"
+    depends_on:
+      collector:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: ["telemetry", "full"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      # Local demo: anyone can view dashboards without logging in. Editing needs admin.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_DEFAULT_THEME: light
+      GF_LOG_MODE: console
+      GF_LOG_CONSOLE_FORMAT: json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./dashboards/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
 volumes:
   pgdata:
   airflow-logs:
   airflow-exports:
   redpanda:
+  prometheus-data:
+  grafana-data:

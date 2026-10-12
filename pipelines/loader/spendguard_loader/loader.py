@@ -94,7 +94,18 @@ def load_table(
         raise
     after = after or before
     target.record_run(spec.name, started, "success", count, before, after)
-    log.info("loaded %s: %s rows, watermark %s -> %s", spec.name, count, before, after)
+    log.info(
+        "loaded %s: %s rows",
+        spec.name,
+        count,
+        extra={
+            "table": spec.name,
+            "rows": count,
+            "watermark_before": before,
+            "watermark_after": after,
+            "seconds": round((datetime.now(UTC) - started).total_seconds(), 3),
+        },
+    )
     return LoadResult(spec.name, count, before, after)
 
 

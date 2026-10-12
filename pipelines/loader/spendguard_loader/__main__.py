@@ -4,15 +4,16 @@ Loads every table when none are named. Prints a JSON summary.
 """
 
 import json
-import logging
 import sys
 
+from .jsonlog import log_context, new_id, setup_logging
 from .loader import run
 
 
 def main(argv: list[str]) -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-    results = run(argv or None)
+    setup_logging("loader")
+    with log_context(run_id=new_id()):
+        results = run(argv or None)
     print(json.dumps([r.as_dict() for r in results], indent=2))
     return 0
 

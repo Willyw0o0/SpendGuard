@@ -13,6 +13,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from .jsonlog import bind, new_id, setup_logging
 from .report import to_json, to_markdown
 from .runner import ROOT, dsn, load_checks, run_checks
 
@@ -23,7 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Compare legacy SQL with dbt rewrites.")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "docs" / "reports")
     args = parser.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    setup_logging("reconcile")
+    bind(run_id=new_id())
 
     checks, tolerance = load_checks()
     results, snapshot = run_checks(

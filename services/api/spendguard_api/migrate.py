@@ -18,6 +18,7 @@ import psycopg
 from . import repository as repo
 from .auth import hash_password
 from .config import Settings
+from .jsonlog import setup_logging
 
 log = logging.getLogger("migrate")
 MIGRATIONS = Path(__file__).parent / "migrations"
@@ -89,7 +90,7 @@ def wait_for_db(dsn: str, attempts: int = 30) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    setup_logging("migrate")
     settings = Settings()
     wait_for_db(settings.dsn)
     applied = apply_migrations(settings.dsn)

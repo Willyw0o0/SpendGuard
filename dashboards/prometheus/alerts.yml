@@ -1,0 +1,109 @@
+# Alert rules. Thresholds come from docs/requirements.md:
+#   NFR-1  warehouse no more than 15 minutes behind the app database
+#   NFR-2  API p95 under 500 ms
+# Tested with promtool: make test-alerts (see alerts_test.yml).
+#
+# severity: critical = someone should act now, warning = look today.
+groups:
+  - name: spendguard-pipeline
+    rules:
+      - alert: FreshnessSLABreach
+        # Oldest app change not yet in the warehouse is older than 15 minutes.
+        expr: max by (table) (spendguard_pipeline_lag_seconds) > 900
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Warehouse table {{ $labels.table }} is {{ $value | humanizeDuration }} behind the app"
+          description: >
+            NFR-1 says the warehouse stays within 15 minutes of the app database.
+            Check the spendguard_ingest DAG and the loader logs (raw._load_runs).
+
+      - alert: PipelineFailureSpike
+        # Three or more failed loader runs or Airflow tasks within an hour.
+        expr: sum(increase(spendguard_pipeline_failures_total[1h])) >= 3
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $value | printf \"%.0f\" }} pipeline failures in the last hour"
+          description: >
+            Several failures close together usually mean a shared cause (database
+            down, bad deploy). See ops.pipeline_alerts and raw._load_runs.
+
+      - alert: PipelineFailed
+        expr: sum by (component, name) (increase(spendguard_pipeline_failures_total[15m])) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.component }} {{ $labels.name }} failed in the last 15 minutes"
+
+      - alert: LoaderNotRunning
+        # No successful load in an hour. The ingest DAG runs every 15 minutes.
+        expr: min(spendguard_data_freshness_seconds) > 3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No successful warehouse load for {{ $value | humanizeDuration }}"
+
+      - alert: CollectorCannotReadDatabase
+        expr: spendguard_collector_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Metrics collector cannot read the {{ $labels.database }} database"
+
+  - name: spendguard-stream
+    rules:
+      - alert: DeadLetterSpike
+        expr: sum(increase(spendguard_consumer_messages_total{outcome="dead_lettered"}[15m])) > 10
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | printf \"%.0f\" }} events sent to the dead letter topic in 15 minutes"
+          description: Inspect transactions.dlq in Redpanda Console (make up-tools, port 8080).
+
+      - alert: ConsumerStalled
+        # The API keeps publishing but the consumer has not handled a message in 10 minutes.
+        expr: >
+          (time() - spendguard_consumer_last_message_timestamp_seconds > 600)
+          and on() (sum(rate(spendguard_api_events_published_total{outcome="ok"}[10m])) > 0)
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Stream consumer stalled while the API is still publishing"
+          description: The review queue goes stale. Check the consumer container logs.
+
+  - name: spendguard-api
+    rules:
+      - alert: APIHighLatency
+        expr: >
+          histogram_quantile(0.95,
+            sum by (le) (rate(spendguard_api_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "API p95 latency is {{ $value | humanizeDuration }} (target under 500ms)"
+
+      - alert: APIErrorRate
+        expr: >
+          sum(rate(spendguard_api_request_duration_seconds_count{status=~"5.."}[5m]))
+          / sum(rate(spendguard_api_request_duration_seconds_count[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of API requests fail with 5xx"
+
+  - name: spendguard-targets
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }})"

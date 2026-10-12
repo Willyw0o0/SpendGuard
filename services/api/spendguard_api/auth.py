@@ -21,6 +21,7 @@ from flask import current_app, g, request
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .errors import ApiError
+from .jsonlog import bind
 
 ALGORITHM = "HS256"
 
@@ -88,6 +89,7 @@ def require_role(*roles: str):
             if claims.get("role") not in roles:
                 raise ApiError(403, "forbidden", f"This action needs role: {' or '.join(roles)}.")
             g.user = claims
+            bind(user=claims.get("sub"))  # every log line in this request names the user
             return view(*args, **kwargs)
 
         return wrapper

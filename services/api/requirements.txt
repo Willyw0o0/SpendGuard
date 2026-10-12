@@ -6,3 +6,4 @@ pyjwt==2.9.0
 strawberry-graphql==0.243.1
 graphql-core==3.2.5
 confluent-kafka==2.5.3
+prometheus-client==0.21.0

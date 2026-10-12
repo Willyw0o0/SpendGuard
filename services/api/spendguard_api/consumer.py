@@ -14,6 +14,13 @@ Error handling
 - If retries run out, the event also goes to the DLQ, so one bad event never
   blocks the partition forever.
 
+Observability
+- Prometheus metrics on CONSUMER_METRICS_PORT (default 9101): messages by
+  outcome, retries, processing time, and the time of the last message.
+- Each log line carries the message offset, the transaction id, and the
+  request_id the API put in the Kafka headers, so one transaction can be
+  traced from the API call to the database write.
+
 Run: python -m spendguard_api.consumer
 """
 
@@ -21,6 +28,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import signal
 import time
 from collections.abc import Callable
@@ -28,18 +36,44 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import psycopg
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 from pydantic import ValidationError
 
 from . import repository as repo
 from .config import Settings
 from .db import Database
 from .errors import validation_details
+from .jsonlog import log_context, new_id, setup_logging
 from .rules import review_reasons
 from .schemas import TransactionIn
 
 log = logging.getLogger("consumer")
 
 HEARTBEAT = Path("/tmp/consumer-heartbeat")  # noqa: S108 (container-local health file)
+
+# Metrics live here, not in observability.py, because the consumer is a
+# separate process with its own /metrics server.
+MESSAGES = Counter(
+    "spendguard_consumer_messages_total",
+    "Stream messages handled, by outcome: written, duplicate, dead_lettered.",
+    ["outcome"],
+)
+# Create every outcome series at 0, so increase() and rate() work from the
+# first scrape instead of only after the first dead letter.
+for _outcome in ("written", "duplicate", "dead_lettered"):
+    MESSAGES.labels(_outcome)
+RETRIES = Counter(
+    "spendguard_consumer_retries_total", "Transient database errors that were retried."
+)
+PROCESS_SECONDS = Histogram(
+    "spendguard_consumer_process_seconds",
+    "Time to handle one message, including retries.",
+    buckets=(0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 5.0),
+)
+LAST_MESSAGE = Gauge(
+    "spendguard_consumer_last_message_timestamp_seconds",
+    "Unix time of the last message handled. Alert when it stops moving and the topic has data.",
+)
 
 
 class PermanentError(Exception):
@@ -97,6 +131,7 @@ def with_retries(
             if attempt == max_retries:
                 raise PermanentError(f"retries_exhausted: {exc}") from exc
             delay = base_delay * 2 ** (attempt - 1)
+            RETRIES.inc()
             log.warning(
                 "transient error (attempt %s/%s), retry in %.1fs: %s",
                 attempt,
@@ -123,18 +158,33 @@ def dead_letter(publisher, settings: Settings, msg, reason: str) -> None:
     publisher.publish(settings.dlq_topic, key, payload, headers={"error": reason.split(":")[0]})
 
 
+def message_request_id(msg) -> str:
+    """The API's request id from the Kafka headers, or a new id if missing."""
+    for key, value in msg.headers() or []:
+        if key == "request_id" and value:
+            return value.decode("utf-8", errors="replace")
+    return new_id()
+
+
 def handle_message(msg, db: Database, publisher, settings: Settings, sleep=time.sleep) -> str:
     """Process one message. Return 'written', 'duplicate', or 'dead_lettered'."""
-    try:
-        event = parse_event(msg.value())
-        is_new = with_retries(
-            lambda: write_event(db, event), settings.consumer_max_retries, sleep=sleep
-        )
-        return "written" if is_new else "duplicate"
-    except PermanentError as exc:
-        log.error("sending to DLQ (offset %s): %s", msg.offset(), exc)
-        dead_letter(publisher, settings, msg, str(exc))
-        return "dead_lettered"
+    started = time.perf_counter()
+    with log_context(request_id=message_request_id(msg), offset=msg.offset()):
+        try:
+            event = parse_event(msg.value())
+            is_new = with_retries(
+                lambda: write_event(db, event), settings.consumer_max_retries, sleep=sleep
+            )
+            outcome = "written" if is_new else "duplicate"
+            log.debug(outcome, extra={"transaction_id": event["transaction_id"]})
+        except PermanentError as exc:
+            log.error("sending to DLQ: %s", exc)
+            dead_letter(publisher, settings, msg, str(exc))
+            outcome = "dead_lettered"
+    MESSAGES.labels(outcome).inc()
+    PROCESS_SECONDS.observe(time.perf_counter() - started)
+    LAST_MESSAGE.set_to_current_time()
+    return outcome
 
 
 def run() -> None:  # pragma: no cover (exercised by the integration test)
@@ -142,8 +192,9 @@ def run() -> None:  # pragma: no cover (exercised by the integration test)
 
     from .events import EventPublisher
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    setup_logging("consumer")
     settings = Settings()
+    start_http_server(int(os.environ.get("CONSUMER_METRICS_PORT", "9101")))
     db = Database(settings.dsn, max_size=2)
     publisher = EventPublisher(settings.brokers, client_id="spendguard-consumer")
     consumer = Consumer(
@@ -181,9 +232,9 @@ def run() -> None:  # pragma: no cover (exercised by the integration test)
         counts[outcome] += 1
         consumer.commit(message=msg, asynchronous=False)
         if sum(counts.values()) % 100 == 0:
-            log.info("progress %s", counts)
+            log.info("progress", extra=counts)
 
-    log.info("shutting down %s", counts)
+    log.info("shutting down", extra=counts)
     consumer.close()
     db.close()
 

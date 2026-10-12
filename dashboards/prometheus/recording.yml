@@ -1,0 +1,20 @@
+# Recording rules precompute queries the dashboards use often.
+# Naming follows the Prometheus convention level:metric:operations.
+groups:
+  - name: spendguard-recording
+    rules:
+      - record: endpoint:spendguard_api_requests:rate5m
+        expr: sum by (endpoint, status) (rate(spendguard_api_request_duration_seconds_count[5m]))
+
+      - record: endpoint:spendguard_api_request_duration_seconds:p95_5m
+        expr: >
+          histogram_quantile(0.95,
+            sum by (le, endpoint) (rate(spendguard_api_request_duration_seconds_bucket[5m])))
+
+      - record: job:spendguard_api_error_ratio:rate5m
+        expr: >
+          sum(rate(spendguard_api_request_duration_seconds_count{status=~"5.."}[5m]))
+          / sum(rate(spendguard_api_request_duration_seconds_count[5m]))
+
+      - record: job:spendguard_pipeline_failures:increase1h
+        expr: sum(increase(spendguard_pipeline_failures_total[1h]))
