@@ -1,0 +1,21 @@
+slice_name: Transactions
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  viz_type: big_number_total
+  metric:
+    expressionType: SQL
+    sqlExpression: SUM(txn_count)
+    label: Transactions
+  adhoc_filters: []
+  header_font_size: 0.4
+  subheader_font_size: 0.15
+  y_axis_format: SMART_NUMBER
+  datasource: 7__table
+query_context: null
+cache_timeout: null
+uuid: 27f22a53-6f1d-4c9a-833c-0c7592ba92d9
+version: 1.0.0
+dataset_uuid: 2aeb9c10-c868-455d-94ec-b3ecfb171e0c

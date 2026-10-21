@@ -4,6 +4,7 @@ Examples
   python -m spendguard_generator file --count 1000 --out-dir data/sample
   python -m spendguard_generator seed --api-url http://localhost:8000
   python -m spendguard_generator stream --api-url http://localhost:8000 --count 500
+  python -m spendguard_generator simulate-reviews   (needs POSTGRES_* and APP_DB)
 
 Settings default to environment variables from .env, so Compose can run it
 without flags.
@@ -31,6 +32,19 @@ def parse_start(value: str) -> datetime:
     """Parse --start. A date without a timezone means UTC (the API rejects naive times)."""
     start = datetime.fromisoformat(value)
     return start if start.tzinfo else start.replace(tzinfo=UTC)
+
+
+def cmd_simulate_reviews(args: argparse.Namespace) -> None:
+    """Replay the current review process on pending transactions (see review_sim.py)."""
+    from .review_sim import apply
+
+    env = os.environ.get
+    dsn = (
+        f"host={env('POSTGRES_HOST', 'localhost')} port={env('POSTGRES_PORT', '5432')} "
+        f"dbname={env('APP_DB', 'spendguard_app')} user={env('POSTGRES_USER', 'spendguard')} "
+        f"password={env('POSTGRES_PASSWORD', '')}"
+    )
+    print(json.dumps(apply(dsn, seed=args.seed), indent=2))
 
 
 def build_generator(args: argparse.Namespace) -> TransactionGenerator:
@@ -121,6 +135,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             p.add_argument("--count", type=int, default=1000)
             p.add_argument("--rate", type=float, default=float(env("GENERATOR_RATE_PER_SEC", "0")))
         p.set_defaults(func=func)
+
+    p_sim = sub.add_parser(
+        "simulate-reviews", help="give pending transactions a realistic review history"
+    )
+    p_sim.set_defaults(func=cmd_simulate_reviews)
     return parser.parse_args(argv)
 
 

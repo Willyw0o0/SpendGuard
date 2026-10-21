@@ -1,0 +1,4 @@
+date_day,txn_count,queued_count,reviewed_count,open_count,flagged_count,fraud_count,true_positives,false_positives,missed_fraud
+2026-11-01,730,28,28,0,4,7,4,24,3
+2026-11-02,785,44,43,1,14,25,16,28,9
+2026-11-03,483,21,4,17,1,17,7,14,10

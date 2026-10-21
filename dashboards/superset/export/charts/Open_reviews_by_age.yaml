@@ -1,0 +1,29 @@
+slice_name: Open reviews by age
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  x_axis: age_bucket
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(open_items)
+    label: Open items
+  groupby: []
+  adhoc_filters: []
+  row_limit: 100
+  y_axis_format: SMART_NUMBER
+  show_legend: false
+  rich_tooltip: true
+  orientation: vertical
+  show_value: true
+  xAxisForceCategorical: true
+  x_axis_sort: age_bucket
+  x_axis_sort_asc: true
+  datasource: 10__table
+query_context: null
+cache_timeout: null
+uuid: 8b46f654-4ac2-4a4a-b4e5-2a7bbf79e171
+version: 1.0.0
+dataset_uuid: cd22934e-d592-44dc-b339-12f3572f0a21

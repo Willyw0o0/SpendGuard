@@ -1,0 +1,177 @@
+merchant_name,merchant_category,merchant_country,is_high_risk_category,risk_tier,txn_count,total_amount,fraud_count,fraud_amount,fraud_rate,review_rate
+Byte Shop,electronics,US,False,high,20,12625.62,2,274.91,0.1000,0.2000
+Ride Share,travel,US,False,insufficient_data,18,11195.35,0,0,0.0000,0.1667
+Gadget World,electronics,US,False,medium,21,8406.17,2,237.28,0.0952,0.0952
+Train Lines,travel,CA,False,insufficient_data,16,8374.18,0,0,0.0000,0.1250
+Ride Share,travel,US,False,insufficient_data,10,7226.12,0,0,0.0000,0.3000
+Train Lines,travel,US,False,insufficient_data,15,7077.70,0,0,0.0000,0.1333
+Byte Shop,electronics,US,False,medium,22,6973.79,1,176.39,0.0455,0.0455
+Grand Hotel,travel,US,False,insufficient_data,14,6876.86,0,0,0.0000,0.1429
+Grand Hotel,travel,US,False,insufficient_data,13,6792.05,0,0,0.0000,0.2308
+Tech Depot,electronics,US,False,insufficient_data,14,6151.99,2,2662.00,0.1429,0.0714
+Byte Shop,electronics,US,False,insufficient_data,16,5889.19,0,0,0.0000,0.0625
+Gadget World,electronics,US,False,medium,23,5600.67,2,197.67,0.0870,0.0435
+Skyway Airlines,travel,US,False,insufficient_data,15,5534.81,0,0,0.0000,0.0667
+Tech Depot,electronics,US,False,insufficient_data,18,5482.81,0,0,0.0000,0.0556
+Skyway Airlines,travel,US,False,insufficient_data,13,5313.48,0,0,0.0000,0.0000
+Gadget World,electronics,US,False,insufficient_data,14,5155.39,2,1593.43,0.1429,0.0714
+Train Lines,travel,US,False,insufficient_data,13,4994.53,0,0,0.0000,0.0769
+Gift Hub,gift_cards,US,True,insufficient_data,2,4000.00,2,4000.00,1.0000,1.0000
+Byte Shop,electronics,CA,False,insufficient_data,13,3952.66,0,0,0.0000,0.1538
+Grand Hotel,travel,GB,False,insufficient_data,11,3930.93,0,0,0.0000,0.0000
+Skyway Airlines,travel,US,False,insufficient_data,13,3707.25,0,0,0.0000,0.0000
+Grand Hotel,travel,US,False,insufficient_data,12,3560.15,0,0,0.0000,0.0000
+Grand Hotel,travel,US,False,insufficient_data,7,3527.97,0,0,0.0000,0.0000
+Byte Shop,electronics,US,False,insufficient_data,14,3511.99,0,0,0.0000,0.0000
+Train Lines,travel,US,False,insufficient_data,11,3006.49,0,0,0.0000,0.0909
+Clickcart,online_retail,US,False,insufficient_data,17,2568.76,2,48.26,0.1176,0.0588
+Skyway Airlines,travel,US,False,insufficient_data,6,2523.74,0,0,0.0000,0.1667
+Byte Shop,electronics,MX,False,insufficient_data,6,2509.87,0,0,0.0000,0.3333
+Fibernet,utilities,US,False,insufficient_data,18,2472.32,0,0,0.0000,0.0000
+Waterworks,utilities,US,False,insufficient_data,18,2285.93,0,0,0.0000,0.0000
+Shopnow,online_retail,US,False,insufficient_data,19,2186.62,1,132.15,0.0526,0.0000
+Shopnow,online_retail,US,False,low,21,2112.90,0,0,0.0000,0.0000
+Boxdrop,online_retail,US,False,insufficient_data,16,2085.71,0,0,0.0000,0.0000
+Fibernet,utilities,US,False,insufficient_data,13,1961.42,0,0,0.0000,0.0000
+Clickcart,online_retail,CA,False,insufficient_data,12,1952.07,0,0,0.0000,0.0000
+Megastore Online,online_retail,US,False,insufficient_data,16,1733.02,1,2.00,0.0625,0.0000
+City Power,utilities,US,False,insufficient_data,12,1689.88,0,0,0.0000,0.0000
+Fresh Mart,grocery,US,False,low,21,1674.87,0,0,0.0000,0.0000
+Clickcart,online_retail,US,False,insufficient_data,15,1660.53,1,5.00,0.0667,0.0000
+Gadget World,electronics,GB,False,insufficient_data,9,1652.71,0,0,0.0000,0.1111
+Waterworks,utilities,US,False,insufficient_data,12,1611.54,0,0,0.0000,0.0000
+Waterworks,utilities,US,False,insufficient_data,17,1599.51,0,0,0.0000,0.0000
+Mobile Tel,utilities,US,False,insufficient_data,12,1574.09,0,0,0.0000,0.0833
+Waterworks,utilities,CA,False,insufficient_data,15,1500.11,0,0,0.0000,0.0000
+Green Basket,grocery,CA,False,low,22,1399.55,0,0,0.0000,0.0455
+Clickcart,online_retail,US,False,insufficient_data,19,1349.97,0,0,0.0000,0.0526
+Valley Foods,grocery,US,False,insufficient_data,19,1330.35,0,0,0.0000,0.0000
+Boxdrop,online_retail,US,False,insufficient_data,17,1322.18,1,42.47,0.0588,0.0000
+Shopnow,online_retail,US,False,insufficient_data,14,1244.30,1,172.07,0.0714,0.0000
+Fresh Mart,grocery,US,False,insufficient_data,14,1241.81,0,0,0.0000,0.0000
+Fuel Stop,gas,CA,False,low,23,1190.40,0,0,0.0000,0.0000
+Harvest Market,grocery,US,False,insufficient_data,15,1187.21,0,0,0.0000,0.0000
+Clickcart,online_retail,US,False,insufficient_data,13,1171.07,1,140.33,0.0769,0.0000
+Card Mall,gift_cards,US,True,insufficient_data,4,1145.37,4,1145.37,1.0000,1.0000
+Care Clinic,health,US,False,low,20,1135.46,0,0,0.0000,0.0500
+Corner Grocer,grocery,US,False,insufficient_data,18,1092.62,0,0,0.0000,0.0000
+Fresh Mart,grocery,US,False,insufficient_data,14,1039.47,0,0,0.0000,0.0000
+Harvest Market,grocery,US,False,low,21,1033.28,0,0,0.0000,0.0000
+Vital Drug,health,US,False,insufficient_data,19,1032.27,0,0,0.0000,0.0000
+City Power,utilities,US,False,insufficient_data,8,1028.43,0,0,0.0000,0.0000
+Boxdrop,online_retail,GB,False,insufficient_data,6,1020.76,0,0,0.0000,0.0000
+Valley Foods,grocery,GB,False,low,21,1015.79,0,0,0.0000,0.0476
+Shopnow,online_retail,US,False,insufficient_data,19,1004.66,3,325.68,0.1579,0.0000
+Corner Grocer,grocery,US,False,insufficient_data,14,981.93,0,0,0.0000,0.0000
+Vital Drug,health,US,False,low,21,969.88,0,0,0.0000,0.0000
+Fibernet,utilities,US,False,insufficient_data,11,963.96,0,0,0.0000,0.0000
+Clickcart,online_retail,MX,False,insufficient_data,14,958.32,0,0,0.0000,0.0714
+Cinema City,entertainment,US,False,insufficient_data,17,917.16,0,0,0.0000,0.0000
+Blue Bottle Cafe,restaurants,CA,False,insufficient_data,19,914.15,0,0,0.0000,0.0000
+Fuel Stop,gas,US,False,insufficient_data,17,911.36,0,0,0.0000,0.0000
+Waterworks,utilities,US,False,insufficient_data,8,907.84,0,0,0.0000,0.0000
+Vital Drug,health,US,False,insufficient_data,18,899.58,0,0,0.0000,0.0556
+Green Basket,grocery,US,False,insufficient_data,15,874.34,0,0,0.0000,0.0000
+Care Clinic,health,US,False,insufficient_data,19,870.42,0,0,0.0000,0.0000
+Roadside Fuel,gas,US,False,insufficient_data,15,856.86,0,0,0.0000,0.0000
+Vital Drug,health,CA,False,insufficient_data,16,843.84,0,0,0.0000,0.0000
+Fibernet,utilities,US,False,insufficient_data,9,842.15,0,0,0.0000,0.0000
+Noodle Bar,restaurants,US,False,low,23,839.79,0,0,0.0000,0.0000
+Train Lines,travel,MX,False,insufficient_data,4,839.46,0,0,0.0000,0.2500
+Harvest Market,grocery,US,False,insufficient_data,14,803.82,0,0,0.0000,0.0000
+Well Pharmacy,health,US,False,low,20,777.78,0,0,0.0000,0.0500
+Petro Plus,gas,US,False,insufficient_data,15,777.06,0,0,0.0000,0.1333
+Mobile Tel,utilities,MX,False,insufficient_data,7,751.44,0,0,0.0000,0.0000
+Fresh Mart,grocery,US,False,insufficient_data,13,738.96,0,0,0.0000,0.0000
+Megastore Online,online_retail,US,False,insufficient_data,15,732.75,2,2.50,0.1333,0.0000
+Quick Gas,gas,US,False,insufficient_data,15,709.40,0,0,0.0000,0.0000
+Petro Plus,gas,US,False,insufficient_data,11,708.30,0,0,0.0000,0.0000
+Mobile Tel,utilities,US,False,insufficient_data,6,694.38,0,0,0.0000,0.0000
+Boxdrop,online_retail,US,False,insufficient_data,12,693.44,0,0,0.0000,0.0000
+Well Pharmacy,health,US,False,insufficient_data,17,689.86,0,0,0.0000,0.0000
+Fuel Stop,gas,US,False,insufficient_data,15,679.17,0,0,0.0000,0.0000
+Quick Gas,gas,US,False,insufficient_data,12,674.31,0,0,0.0000,0.0833
+Care Clinic,health,US,False,insufficient_data,12,666.53,0,0,0.0000,0.0000
+Blue Bottle Cafe,restaurants,MX,False,insufficient_data,15,655.22,0,0,0.0000,0.0000
+Roadside Fuel,gas,US,False,insufficient_data,16,647.39,0,0,0.0000,0.0000
+Pizza Palace,restaurants,US,False,insufficient_data,12,637.46,0,0,0.0000,0.0000
+Egift Direct,gift_cards,US,True,insufficient_data,2,623.74,2,623.74,1.0000,1.0000
+Vital Drug,health,US,False,insufficient_data,17,622.17,0,0,0.0000,0.0000
+Roadside Fuel,gas,US,False,insufficient_data,11,609.88,0,0,0.0000,0.0000
+Cinema City,entertainment,US,False,low,20,607.22,0,0,0.0000,0.0000
+Sushi Go,restaurants,US,False,insufficient_data,11,594.26,0,0,0.0000,0.0000
+Quick Gas,gas,US,False,insufficient_data,12,580.67,0,0,0.0000,0.0000
+Streamflix,entertainment,US,False,insufficient_data,15,580.45,0,0,0.0000,0.0000
+Taco House,restaurants,US,False,insufficient_data,14,560.32,0,0,0.0000,0.0000
+Petro Plus,gas,US,False,insufficient_data,12,557.95,0,0,0.0000,0.0000
+Sushi Go,restaurants,US,False,insufficient_data,14,556.90,0,0,0.0000,0.0000
+Petro Plus,gas,GB,False,insufficient_data,12,554.73,0,0,0.0000,0.0000
+Mobile Tel,utilities,GB,False,insufficient_data,4,534.74,0,0,0.0000,0.2500
+Taco House,restaurants,US,False,insufficient_data,16,533.14,0,0,0.0000,0.0000
+Skyway Airlines,travel,RU,False,insufficient_data,1,520.81,0,0,0.0000,1.0000
+Valley Foods,grocery,US,False,insufficient_data,12,519.45,0,0,0.0000,0.0000
+Concert Hall,entertainment,GB,False,insufficient_data,11,511.01,0,0,0.0000,0.0909
+Fuel Stop,gas,US,False,insufficient_data,9,507.57,0,0,0.0000,0.0000
+Corner Grocer,grocery,US,False,insufficient_data,11,474.36,0,0,0.0000,0.0000
+Concert Hall,entertainment,US,False,insufficient_data,15,467.19,0,0,0.0000,0.0667
+Pizza Palace,restaurants,US,False,insufficient_data,12,463.79,0,0,0.0000,0.0000
+Fuel Stop,gas,US,False,insufficient_data,11,456.76,0,0,0.0000,0.0000
+Concert Hall,entertainment,US,False,insufficient_data,13,455.66,0,0,0.0000,0.0000
+Blue Bottle Cafe,restaurants,US,False,insufficient_data,14,453.59,0,0,0.0000,0.0000
+Sushi Go,restaurants,US,False,insufficient_data,8,448.70,0,0,0.0000,0.0000
+Ace Casino,gambling,US,True,insufficient_data,1,447.42,1,447.42,1.0000,1.0000
+Taco House,restaurants,US,False,insufficient_data,4,440.93,0,0,0.0000,0.0000
+Game Zone,entertainment,US,False,insufficient_data,15,436.06,0,0,0.0000,0.0000
+Care Clinic,health,MX,False,insufficient_data,6,429.11,0,0,0.0000,0.0000
+Sports Wager,gambling,US,True,insufficient_data,1,422.12,1,422.12,1.0000,1.0000
+Coinswap,crypto,BR,True,insufficient_data,1,417.94,1,417.94,1.0000,1.0000
+Concert Hall,entertainment,US,False,insufficient_data,8,416.32,0,0,0.0000,0.0000
+Corner Grocer,grocery,US,False,insufficient_data,10,413.16,0,0,0.0000,0.0000
+Concert Hall,entertainment,CA,False,insufficient_data,16,403.99,0,0,0.0000,0.0000
+Cinema City,entertainment,US,False,insufficient_data,11,392.29,0,0,0.0000,0.0000
+Blue Bottle Cafe,restaurants,US,False,insufficient_data,13,383.44,0,0,0.0000,0.0000
+Noodle Bar,restaurants,US,False,insufficient_data,7,381.44,0,0,0.0000,0.0000
+Quick Gas,gas,US,False,insufficient_data,8,380.51,0,0,0.0000,0.0000
+Burger Stop,restaurants,US,False,insufficient_data,13,377.56,0,0,0.0000,0.0000
+Noodle Bar,restaurants,US,False,insufficient_data,12,376.14,0,0,0.0000,0.0000
+Cinema City,entertainment,US,False,insufficient_data,11,361.72,0,0,0.0000,0.0000
+Streamflix,entertainment,US,False,insufficient_data,13,361.39,0,0,0.0000,0.0000
+Sports Wager,gambling,US,True,insufficient_data,1,359.13,1,359.13,1.0000,1.0000
+Gift Hub,gift_cards,US,True,insufficient_data,2,342.80,2,342.80,1.0000,1.0000
+Valley Foods,grocery,MX,False,insufficient_data,8,336.29,0,0,0.0000,0.0000
+Card Mall,gift_cards,US,True,insufficient_data,2,332.31,2,332.31,1.0000,1.0000
+Streamflix,entertainment,US,False,insufficient_data,12,308.96,0,0,0.0000,0.0000
+Pizza Palace,restaurants,US,False,insufficient_data,9,292.33,0,0,0.0000,0.0000
+Streamflix,entertainment,US,False,insufficient_data,6,287.52,0,0,0.0000,0.0000
+Cinema City,entertainment,MX,False,insufficient_data,10,284.51,0,0,0.0000,0.0000
+Lucky Bet,gambling,CA,True,insufficient_data,2,281.81,2,281.81,1.0000,1.0000
+Burger Stop,restaurants,US,False,insufficient_data,9,274.75,0,0,0.0000,0.0000
+Green Basket,grocery,US,False,insufficient_data,5,270.18,0,0,0.0000,0.0000
+Petro Plus,gas,US,False,insufficient_data,7,269.82,0,0,0.0000,0.0000
+Roadside Fuel,gas,US,False,insufficient_data,8,267.30,0,0,0.0000,0.0000
+Concert Hall,entertainment,US,False,insufficient_data,7,266.83,0,0,0.0000,0.0000
+Pizza Palace,restaurants,US,False,insufficient_data,8,259.38,0,0,0.0000,0.0000
+Sushi Go,restaurants,US,False,insufficient_data,7,255.98,0,0,0.0000,0.0000
+Blue Bottle Cafe,restaurants,US,False,insufficient_data,9,237.26,0,0,0.0000,0.0000
+Care Clinic,health,GB,False,insufficient_data,6,235.32,0,0,0.0000,0.0000
+Lucky Bet,gambling,US,True,insufficient_data,1,222.27,1,222.27,1.0000,1.0000
+Blue Bottle Cafe,restaurants,US,False,insufficient_data,9,221.37,0,0,0.0000,0.0000
+Pizza Palace,restaurants,BR,False,insufficient_data,2,216.44,1,150.63,0.5000,1.0000
+Game Zone,entertainment,US,False,insufficient_data,8,203.93,0,0,0.0000,0.0000
+Roadside Fuel,gas,MX,False,insufficient_data,5,197.44,0,0,0.0000,0.0000
+Card Mall,gift_cards,DE,True,insufficient_data,1,137.98,1,137.98,1.0000,1.0000
+Green Basket,grocery,RU,False,insufficient_data,3,137.90,0,0,0.0000,1.0000
+Lucky Bet,gambling,GB,True,insufficient_data,1,119.73,1,119.73,1.0000,1.0000
+Blue Bottle Cafe,restaurants,GB,False,insufficient_data,3,111.78,0,0,0.0000,0.0000
+Valley Foods,grocery,DE,False,insufficient_data,1,107.67,0,0,0.0000,1.0000
+Gift Hub,gift_cards,US,True,insufficient_data,1,104.50,1,104.50,1.0000,1.0000
+Fresh Mart,grocery,IN,False,insufficient_data,2,81.15,0,0,0.0000,1.0000
+Boxdrop,online_retail,DE,False,insufficient_data,1,75.21,1,75.21,1.0000,1.0000
+Pizza Palace,restaurants,JP,False,insufficient_data,2,67.98,0,0,0.0000,1.0000
+Corner Grocer,grocery,BR,False,insufficient_data,1,65.55,0,0,0.0000,1.0000
+Sports Wager,gambling,BR,True,insufficient_data,1,61.74,1,61.74,1.0000,1.0000
+Sushi Go,restaurants,RU,False,insufficient_data,1,51.88,0,0,0.0000,1.0000
+Megastore Online,online_retail,RU,False,insufficient_data,1,45.33,0,0,0.0000,1.0000
+Burger Stop,restaurants,FR,False,insufficient_data,1,35.64,0,0,0.0000,1.0000
+Shopnow,online_retail,AU,False,insufficient_data,1,31.86,0,0,0.0000,1.0000
+Clickcart,online_retail,NG,False,insufficient_data,1,20.88,0,0,0.0000,1.0000

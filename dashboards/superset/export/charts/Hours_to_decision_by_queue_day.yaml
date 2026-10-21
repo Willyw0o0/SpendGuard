@@ -1,0 +1,35 @@
+slice_name: Hours to decision by queue day
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  x_axis:
+    expressionType: SQL
+    sqlExpression: CAST(queued_date AS VARCHAR(10))
+    label: Day
+  metrics:
+  - expressionType: SQL
+    sqlExpression: AVG(median_hours)
+    label: Median hours
+  - expressionType: SQL
+    sqlExpression: AVG(p90_hours)
+    label: P90 hours
+  groupby: []
+  adhoc_filters: []
+  row_limit: 100
+  y_axis_format: SMART_NUMBER
+  show_legend: true
+  rich_tooltip: true
+  orientation: vertical
+  show_value: true
+  xAxisForceCategorical: true
+  x_axis_sort: Day
+  x_axis_sort_asc: true
+  datasource: 12__table
+query_context: null
+cache_timeout: null
+uuid: 3f649444-9eeb-4910-abb7-fedfb982e3f7
+version: 1.0.0
+dataset_uuid: 3d816769-3978-4eab-b676-26a5f16bb203

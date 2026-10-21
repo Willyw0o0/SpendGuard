@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T02:28:00.913755+00:00",
+  "generated_at": "2026-12-01T02:54:22.266532+00:00",
   "snapshot": {
     "app_txns": 2000,
     "wh_txns": 2000
@@ -140,8 +140,8 @@
       "name": "q06_review_queue_status",
       "model": "reports.rpt_review_queue_status",
       "status": "match",
-      "legacy_rows": 2,
-      "new_rows": 2,
+      "legacy_rows": 4,
+      "new_rows": 4,
       "totals": {
         "txn_count": [
           "2000",

@@ -1,0 +1,21 @@
+slice_name: Net spend
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  viz_type: big_number_total
+  metric:
+    expressionType: SQL
+    sqlExpression: SUM(net_spend)
+    label: Net spend
+  adhoc_filters: []
+  header_font_size: 0.4
+  subheader_font_size: 0.15
+  y_axis_format: $,.0f
+  datasource: 7__table
+query_context: null
+cache_timeout: null
+uuid: 324969c4-46dc-4cf7-a020-5c5581c6cd4a
+version: 1.0.0
+dataset_uuid: 2aeb9c10-c868-455d-94ec-b3ecfb171e0c

@@ -1,0 +1,30 @@
+slice_name: Review rule precision and recall
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_line
+params:
+  viz_type: echarts_timeseries_line
+  x_axis: date_day
+  time_grain_sqla: P1D
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(true_positives) * 1.0 / NULLIF(SUM(queued_count), 0)
+    label: Precision
+  - expressionType: SQL
+    sqlExpression: SUM(true_positives) * 1.0 / NULLIF(SUM(fraud_count), 0)
+    label: Recall
+  groupby: []
+  adhoc_filters: []
+  row_limit: 10000
+  x_axis_time_format: '%b %d'
+  y_axis_format: .0%
+  show_legend: true
+  rich_tooltip: true
+  markerEnabled: true
+  datasource: 9__table
+query_context: null
+cache_timeout: null
+uuid: c48e716e-3421-4bf0-899b-28b5dd40787e
+version: 1.0.0
+dataset_uuid: 597a849b-36ac-413f-9238-aaa35a3e4c02

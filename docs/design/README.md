@@ -25,3 +25,5 @@ One page per major decision. Each doc uses the same four sections:
 | 014 | [Migrating legacy reports with reconciliation](014-legacy-reconciliation.md) | 3 | Accepted |
 | 015 | [Pipeline telemetry with a Go exporter, Prometheus, and Grafana](015-telemetry.md) | 4 | Accepted |
 | 016 | [Structured JSON logs with request and run ids](016-structured-logging.md) | 4 | Accepted |
+| 017 | [BI as code: Superset, an Excel report, and file extracts for Tableau](017-bi-and-reporting.md) | 5 | Accepted |
+| 018 | [Simulating the current review process](018-review-queue-simulation.md) | 5 | Accepted |

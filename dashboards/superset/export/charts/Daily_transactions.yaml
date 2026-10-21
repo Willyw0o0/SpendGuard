@@ -1,0 +1,30 @@
+slice_name: Daily transactions
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_line
+params:
+  viz_type: echarts_timeseries_line
+  x_axis: date_day
+  time_grain_sqla: P1D
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(txn_count)
+    label: Transactions
+  - expressionType: SQL
+    sqlExpression: SUM(fraud_count)
+    label: Fraud transactions
+  groupby: []
+  adhoc_filters: []
+  row_limit: 10000
+  x_axis_time_format: '%b %d'
+  y_axis_format: SMART_NUMBER
+  show_legend: true
+  rich_tooltip: true
+  markerEnabled: true
+  datasource: 7__table
+query_context: null
+cache_timeout: null
+uuid: eaa34a1a-aa47-4353-bf0e-970a30cb1de6
+version: 1.0.0
+dataset_uuid: 2aeb9c10-c868-455d-94ec-b3ecfb171e0c
