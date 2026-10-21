@@ -23,7 +23,10 @@ The data dictionary ([data_dictionary.md](data_dictionary.md)) labels every sens
 | --- | --- | --- | --- | --- |
 | `wh_analyst` | read | read | no | no |
 | `wh_pii_reader` (fraud investigators) | read | read | read | no |
+| `bi_reader` login (Superset, Excel report, Tableau extract) | read | read | no | no |
 | pipeline user (`spendguard`) | owner | owner | owner | owner |
+
+`bi_reader` is a login that holds `wh_analyst`. It is read only (`default_transaction_read_only`) and every query stops after 60 seconds (`statement_timeout`), so a bad dashboard query cannot block the warehouse. dbt creates it when `BI_READER_PASSWORD` is set. `make check-bi` proves it cannot read `pii`.
 
 On Snowflake the same macro also attaches a masking policy to `pii.pii_users.email`.
 

@@ -39,6 +39,11 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make check-telemetry` | Assert every scrape target is up and every dashboard query runs |
 | `make test-go` | Go tests for the collector (in a Go container) |
 | `make test-alerts` | promtool config check and alert rule unit tests |
+| `make up-bi` | Core stack plus Superset (8088) with the operations dashboard imported |
+| `make check-bi` | Assert the dashboard, its datasets, and that bi_reader cannot read PII |
+| `make superset-build` | Rebuild the Superset dashboard from code and rewrite its export |
+| `make excel-report` | Write `docs/reports/weekly_summary.xlsx` |
+| `make tableau-extract` | Write the executive dashboard CSVs to `dashboards/tableau/extract` |
 | `make compose-check` | Validate docker-compose.yml |
 | `pre-commit run --all-files` | Run every git hook by hand |
 
@@ -78,5 +83,7 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - Logging: call `setup_logging("<service>")` from `jsonlog.py` at startup. Never `logging.basicConfig`. Pass fields with `extra={...}` and ids with `log_context(...)`. The four `jsonlog.py` copies must stay identical.
 - Metrics: names start with `spendguard_`, counters end in `_total`, units in the name (`_seconds`). Label with route patterns, never raw ids. New alerts need a promtool test in `dashboards/prometheus/alerts_test.yml`.
 - Dashboards are JSON files in `dashboards/grafana/dashboards`. Edits in the Grafana UI are not saved.
+- Superset is code too: change `dashboards/superset/build_dashboard.py`, run `make superset-build`, commit the export. Superset datasets are mart tables, never custom SQL. Metric logic belongs in dbt.
+- BI tools and reports connect as `bi_reader` (read only, no PII), never as the pipeline user.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.

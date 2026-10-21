@@ -4,6 +4,7 @@
   Roles (no login, people and services get them via GRANT):
     wh_analyst     read marts and reports. Masked PII only.
     wh_pii_reader  everything wh_analyst has, plus the pii schema.
+    bi_reader      a LOGIN role with wh_analyst, for BI tools (when BI_READER_PASSWORD is set).
   raw, staging, and intermediate stay private to the pipeline user, because
   staging still holds unmasked names and emails.
 
@@ -34,6 +35,21 @@
       {% endfor %}
       GRANT USAGE ON SCHEMA pii TO wh_pii_reader;
       GRANT SELECT ON ALL TABLES IN SCHEMA pii TO wh_pii_reader;
+      {% set bi_password = env_var('BI_READER_PASSWORD', '') %}
+      {% if bi_password %}
+      -- bi_reader: the login BI tools (Superset, Excel report) use. It has the
+      -- wh_analyst grants only, and long queries are cut off after 60 seconds.
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bi_reader') THEN
+          CREATE ROLE bi_reader LOGIN;
+        END IF;
+      END $$;
+      ALTER ROLE bi_reader WITH LOGIN PASSWORD '{{ bi_password | replace("'", "''") }}';
+      ALTER ROLE bi_reader SET statement_timeout = '60s';
+      ALTER ROLE bi_reader SET default_transaction_read_only = on;
+      GRANT wh_analyst TO bi_reader;
+      {% endif %}
     {% endset %}
     {% do run_query(sql) %}
   {% elif target.type == 'snowflake' %}

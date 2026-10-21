@@ -1,0 +1,63 @@
+version: 2
+
+# Program health for the fraud review queue (SG-18). Owner - fraud operations.
+models:
+  - name: ph_review_queue_age
+    description: Open review items by age bucket, as of the newest transaction in the data.
+    columns:
+      - name: bucket_order
+        description: Sort order of the bucket, 1 = youngest.
+        data_tests: [unique, not_null]
+      - name: age_bucket
+        description: 00-04h, 04-24h, 1-3d, or 3d+ since the item entered the queue.
+        data_tests:
+          - accepted_values:
+              values: ["00-04h", "04-24h", "1-3d", "3d+"]
+      - name: open_items
+        description: Items still pending in the bucket.
+      - name: open_amount
+        description: USD amount of the pending items.
+      - name: oldest_hours
+        description: Age of the oldest item in the bucket, in hours. Null when the bucket is empty.
+      - name: as_of_at
+        description: The "now" used for ages. The newest transaction time in the data.
+
+  - name: ph_review_resolution_daily
+    description: Review speed by the day items entered the queue. Finished reviews only.
+    columns:
+      - name: queued_date
+        description: UTC date the items entered the queue (primary key).
+        data_tests: [unique, not_null]
+      - name: reviewed_count
+        description: Items from that day with a decision.
+      - name: flagged_count
+        description: Items an analyst flagged as fraud.
+      - name: flagged_true_fraud
+        description: Flagged items that really were fraud.
+      - name: avg_hours
+        description: Mean hours from queue to decision.
+      - name: median_hours
+        description: Median hours from queue to decision.
+      - name: p90_hours
+        description: 90th percentile hours from queue to decision.
+      - name: max_hours
+        description: Longest wait in hours.
+      - name: within_24h_share
+        description: Share of items decided within 24 hours.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
+
+  - name: ph_review_backlog_daily
+    description: Items added to and resolved from the review queue each day, and the backlog left.
+    columns:
+      - name: date_day
+        description: UTC date (primary key).
+        data_tests: [unique, not_null]
+      - name: added
+        description: Items that entered the queue that day.
+      - name: resolved
+        description: Items that got a decision that day.
+      - name: backlog_end_of_day
+        description: Items still waiting at the end of the day.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1000000}

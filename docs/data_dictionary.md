@@ -189,6 +189,46 @@ Lifetime and last 30 day spend per cardholder. Owner - marketing analytics.
 | last_txn_at | timestamp with time zone |  | Latest transaction time (UTC). |
 | spend_rank | bigint |  | Rank by net_spend, 1 = highest. |
 
+### marts.ph_review_backlog_daily
+
+Items added to and resolved from the review queue each day, and the backlog left.
+
+| Column | Type | PII | Description |
+| --- | --- | --- | --- |
+| date_day | date |  | UTC date (primary key). |
+| added | bigint |  | Items that entered the queue that day. |
+| resolved | bigint |  | Items that got a decision that day. |
+| backlog_end_of_day | numeric |  | Items still waiting at the end of the day. |
+
+### marts.ph_review_queue_age
+
+Open review items by age bucket, as of the newest transaction in the data.
+
+| Column | Type | PII | Description |
+| --- | --- | --- | --- |
+| bucket_order | integer |  | Sort order of the bucket, 1 = youngest. |
+| age_bucket | text |  | 00-04h, 04-24h, 1-3d, or 3d+ since the item entered the queue. |
+| open_items | bigint |  | Items still pending in the bucket. |
+| open_amount | numeric |  | USD amount of the pending items. |
+| oldest_hours | double precision |  | Age of the oldest item in the bucket, in hours. Null when the bucket is empty. |
+| as_of_at | timestamp with time zone |  | The "now" used for ages. The newest transaction time in the data. |
+
+### marts.ph_review_resolution_daily
+
+Review speed by the day items entered the queue. Finished reviews only.
+
+| Column | Type | PII | Description |
+| --- | --- | --- | --- |
+| queued_date | date |  | UTC date the items entered the queue (primary key). |
+| reviewed_count | bigint |  | Items from that day with a decision. |
+| flagged_count | bigint |  | Items an analyst flagged as fraud. |
+| flagged_true_fraud | bigint |  | Flagged items that really were fraud. |
+| avg_hours | numeric |  | Mean hours from queue to decision. |
+| median_hours | numeric |  | Median hours from queue to decision. |
+| p90_hours | numeric |  | 90th percentile hours from queue to decision. |
+| max_hours | numeric |  | Longest wait in hours. |
+| within_24h_share | numeric |  | Share of items decided within 24 hours. |
+
 ## Reports: dbt rewrites of the legacy queries.
 
 ### reports.rpt_card_activity

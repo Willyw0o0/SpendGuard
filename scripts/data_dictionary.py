@@ -40,7 +40,7 @@ def load_docs(models_dir: Path = MODELS_DIR) -> dict[str, dict]:
     """Return {schema.model: {description, columns: {name: {description, pii}}}}."""
     docs: dict[str, dict] = {}
     for folder, (schema, _) in SECTIONS.items():
-        for yml in sorted((models_dir / folder).glob("*.yml")):
+        for yml in sorted((models_dir / folder).rglob("*.yml")):
             for model in yaml.safe_load(yml.read_text()).get("models", []):
                 docs[f"{schema}.{model['name']}"] = {
                     "description": (model.get("description") or "").strip(),

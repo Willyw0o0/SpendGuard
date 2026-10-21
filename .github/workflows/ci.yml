@@ -94,6 +94,8 @@ jobs:
           path: docs/reports/
       - name: Telemetry stack (collector, Prometheus, Grafana) and dashboard queries
         run: make up-telemetry && make check-telemetry
+      - name: BI stack (Superset imports the dashboard), Excel report, Tableau extract
+        run: make up-bi && make check-bi && make excel-report && make tableau-extract
       - uses: actions/setup-go@v5
         with:
           go-version-file: services/collector-go/go.mod

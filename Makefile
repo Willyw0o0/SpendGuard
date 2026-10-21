@@ -5,7 +5,7 @@ COMPOSE := docker compose
 PYTHON  ?= python3
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry test-go test-alerts compose-check
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -77,6 +77,21 @@ reconcile: ## Compare legacy SQL with dbt rewrites, write docs/reports/reconcili
 data-dictionary: ## Regenerate docs/data_dictionary.md, fail if a warehouse column has no description
 	@set -a; . ./.env; set +a; $(PYTHON) scripts/data_dictionary.py
 
+up-bi: env ## Core stack plus Superset at http://localhost:8088 (imports the operations dashboard)
+	$(COMPOSE) --profile bi up -d --build --wait
+
+superset-build: ## Rebuild the Superset dashboard from build_dashboard.py and export it to dashboards/superset/export
+	@set -a; . ./.env; set +a; $(PYTHON) dashboards/superset/build_dashboard.py
+
+check-bi: ## Assert Superset serves the dashboard, its datasets have rows, and bi_reader cannot read PII
+	@set -a; . ./.env; set +a; $(PYTHON) scripts/check_bi.py
+
+excel-report: ## Build docs/reports/weekly_summary.xlsx from the marts (needs make setup)
+	@set -a; . ./.env; set +a; $(PYTHON) dashboards/excel/weekly_report.py
+
+tableau-extract: ## Write the executive dashboard CSVs to dashboards/tableau/extract (needs make setup)
+	@set -a; . ./.env; set +a; $(PYTHON) dashboards/tableau/extract.py
+
 check-telemetry: ## Assert Prometheus scrapes every target and every dashboard query runs
 	@set -a; . ./.env; set +a; $(PYTHON) scripts/check_telemetry.py
 
@@ -89,12 +104,13 @@ test-alerts: ## Validate Prometheus config and run the alert rule unit tests wit
 	docker run --rm -v "$(CURDIR)/dashboards/prometheus:/etc/prometheus:ro" -w /etc/prometheus \
 		--entrypoint promtool prom/prometheus:v2.55.1 test rules alerts_test.yml
 
-demo: up ## End to end: seed, stream 2000 transactions, load warehouse, build marts, show results
+demo: up ## End to end: seed, stream 2000 transactions, simulate reviews, load warehouse, build marts
 	$(COMPOSE) --profile demo build generator
 	$(COMPOSE) run --rm generator seed
 	$(COMPOSE) run --rm generator stream --count 2000 --rate 0
 	@echo "Waiting for the consumer to catch up..."
 	@sleep 5
+	$(COMPOSE) run --rm generator simulate-reviews
 	@set -a; . ./.env; set +a; \
 	$(COMPOSE) exec -T postgres psql -U $$POSTGRES_USER -d $$APP_DB -f - < scripts/demo_summary.sql
 	$(MAKE) pipeline

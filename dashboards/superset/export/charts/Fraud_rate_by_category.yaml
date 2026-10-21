@@ -1,0 +1,29 @@
+slice_name: Fraud rate by category
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  x_axis: category
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(fraud_count) * 1.0 / NULLIF(SUM(txn_count), 0)
+    label: Fraud rate
+  groupby: []
+  adhoc_filters: []
+  row_limit: 100
+  y_axis_format: .1%
+  show_legend: false
+  rich_tooltip: true
+  orientation: horizontal
+  show_value: true
+  xAxisForceCategorical: true
+  x_axis_sort: Fraud rate
+  x_axis_sort_asc: false
+  datasource: 7__table
+query_context: null
+cache_timeout: null
+uuid: b770c508-a767-4ea0-8fba-f79f675b7d72
+version: 1.0.0
+dataset_uuid: 2aeb9c10-c868-455d-94ec-b3ecfb171e0c

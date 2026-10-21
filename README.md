@@ -13,7 +13,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | 2 | Warehouse and pipelines: incremental loader, dbt, Airflow, AWS serverless | Done |
 | 3 | Data quality and reconciliation: dbt tests, PII masking, legacy SQL parity | Done |
 | 4 | Telemetry: Go metrics exporter, Prometheus, Grafana, alerts, JSON logs | Done |
-| 5 | Dashboards and reports | Planned |
+| 5 | Dashboards and reports: Superset, weekly Excel report, Tableau guide, program health SQL | Done |
 | 6 | Machine learning | Planned |
 | 7 | LLM assistant | Planned |
 | 8 | Web portal | Planned |

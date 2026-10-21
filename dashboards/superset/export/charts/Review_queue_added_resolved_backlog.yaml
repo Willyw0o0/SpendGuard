@@ -1,0 +1,38 @@
+slice_name: 'Review queue: added, resolved, backlog'
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  x_axis:
+    expressionType: SQL
+    sqlExpression: CAST(date_day AS VARCHAR(10))
+    label: Day
+  metrics:
+  - expressionType: SQL
+    sqlExpression: SUM(added)
+    label: Added
+  - expressionType: SQL
+    sqlExpression: SUM(resolved)
+    label: Resolved
+  - expressionType: SQL
+    sqlExpression: SUM(backlog_end_of_day)
+    label: Backlog
+  groupby: []
+  adhoc_filters: []
+  row_limit: 100
+  y_axis_format: SMART_NUMBER
+  show_legend: true
+  rich_tooltip: true
+  orientation: vertical
+  show_value: true
+  xAxisForceCategorical: true
+  x_axis_sort: Day
+  x_axis_sort_asc: true
+  datasource: 11__table
+query_context: null
+cache_timeout: null
+uuid: 9d69b32b-f34a-42f5-b824-3484e6f54ca9
+version: 1.0.0
+dataset_uuid: f4702f86-f86a-42a4-9941-e277ebd67cd0

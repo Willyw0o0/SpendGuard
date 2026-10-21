@@ -4,6 +4,63 @@
 | --- | --- | --- |
 | `prometheus/` | Scrape config, recording rules, alert rules, and alert unit tests | 4 |
 | `grafana/` | Data source and dashboards, loaded by Grafana at startup | 4 |
+| `superset/` | Superset image, init script, dashboard builder, and the exported dashboard | 5 |
+| `excel/` | Weekly summary workbook builder (openpyxl) | 5 |
+| `tableau/` | Executive dashboard SQL, CSV extract script, and sample extract | 5 |
+| `tableau_or_powerbi.md` | Steps to build the executive dashboard yourself | 5 |
+
+## Business dashboards and reports (Phase 5)
+
+```bash
+make demo              # data in the warehouse, review queue simulated
+make up-bi             # Superset at http://localhost:8088, dashboard imported
+make check-bi          # dashboard has 11 charts, datasets have rows, bi_reader has no PII access
+make excel-report      # docs/reports/weekly_summary.xlsx
+make tableau-extract   # dashboards/tableau/extract/*.csv
+```
+
+Everything reads the warehouse marts as the read only `bi_reader` login. Metric logic lives in dbt, not in the BI tools. See [design doc 017](../docs/design/017-bi-and-reporting.md).
+
+### Superset: SpendGuard operations
+
+Log in with `SUPERSET_ADMIN_USERNAME` and `SUPERSET_ADMIN_PASSWORD` from `.env`. Dashboards > SpendGuard operations.
+
+| Row | Charts |
+| --- | --- |
+| 1 | Transactions, net spend, fraud rate, open reviews |
+| 2 | Daily transactions and fraud transactions; fraud rate by category |
+| 3 | Review queue added, resolved, backlog; open reviews by age; hours to decision (median, p90) |
+| 4 | Review rule precision and recall; top merchants by volume |
+
+To change it, edit `CHARTS` or `LAYOUT` in `superset/build_dashboard.py`, then `make superset-build`. That rebuilds the dashboard and rewrites `superset/export/`. Commit the export. Edits made in the Superset UI are lost on the next build.
+
+### Weekly Excel report
+
+`excel/weekly_report.py` covers the 7 days ending at the newest transaction (`--week-end YYYY-MM-DD` to pick another week). Sheets:
+
+| Sheet | Contents |
+| --- | --- |
+| Summary | 18 headline numbers, each an Excel formula over the other sheets |
+| Daily | One row per day: volume, spend, refunds, fraud, review counts. Fraud rate and totals are formulas. Line chart. |
+| Categories | Spend and fraud by category, share of spend formula, bar chart |
+| Top merchants | Top 10 merchants by transactions this week |
+| Review queue | Backlog trend (line chart), time to decision by queue day, open queue by age |
+
+### Program health SQL
+
+Three dbt models in `pipelines/dbt/models/marts/program_health/` track the review program. "Now" is the newest transaction time, so results do not drift with the wall clock.
+
+| Model | Question |
+| --- | --- |
+| `ph_review_queue_age` | How old are the items still waiting? (0-4h, 4-24h, 1-3d, 3d+) |
+| `ph_review_resolution_daily` | For items queued each day, how many hours to a decision? (avg, median, p90, max, share within 24h) |
+| `ph_review_backlog_daily` | Per day: items added, items resolved, backlog at end of day |
+
+The review history comes from a simulation of today's process ([design doc 018](../docs/design/018-review-queue-simulation.md)).
+
+### Tableau Public or Power BI
+
+Follow [tableau_or_powerbi.md](tableau_or_powerbi.md).
 
 ## Telemetry (Phase 4)
 
