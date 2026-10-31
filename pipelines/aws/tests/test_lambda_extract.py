@@ -15,6 +15,12 @@ BUCKET = "spendguard-test"
 NOW = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 
 
+@pytest.fixture(autouse=True)
+def no_localstack(monkeypatch):
+    """moto must intercept boto3 calls. AWS_ENDPOINT_URL from .env would send them to LocalStack."""
+    monkeypatch.delenv("AWS_ENDPOINT_URL", raising=False)
+
+
 def t(minutes_ago: int) -> datetime:
     return NOW - timedelta(minutes=minutes_ago)
 

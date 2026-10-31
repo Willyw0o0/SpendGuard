@@ -14,6 +14,11 @@ Error handling
 - If retries run out, the event also goes to the DLQ, so one bad event never
   blocks the partition forever.
 
+Fraud score (Phase 6)
+- Before writing a purchase, the consumer asks the scorer service for a
+  fraud score (see scoring.py). If the scorer is down, the purchase is
+  written without a score (fail open).
+
 Observability
 - Prometheus metrics on CONSUMER_METRICS_PORT (default 9101): messages by
   outcome, retries, processing time, and the time of the last message.
@@ -46,6 +51,7 @@ from .errors import validation_details
 from .jsonlog import log_context, new_id, setup_logging
 from .rules import review_reasons
 from .schemas import TransactionIn
+from .scoring import score_columns, score_event
 
 log = logging.getLogger("consumer")
 
@@ -106,13 +112,13 @@ def parse_event(raw: bytes) -> dict:
     return event
 
 
-def write_event(db: Database, event: dict) -> bool:
+def write_event(db: Database, event: dict, score: dict | None = None) -> bool:
     """Insert one event in a single database transaction. True if new."""
     try:
         with db.connection() as conn:
             owner = repo.card_owner(conn, event["card_id"])
             home = owner["home_country"] if owner else None
-            return repo.insert_transaction(conn, event, review_reasons(event, home))
+            return repo.insert_transaction(conn, event, review_reasons(event, home), score)
     except PERMANENT_DB_ERRORS as exc:
         raise PermanentError(f"db_rejected: {exc.diag.message_primary}") from exc
 
@@ -169,11 +175,15 @@ def message_request_id(msg) -> str:
 def handle_message(msg, db: Database, publisher, settings: Settings, sleep=time.sleep) -> str:
     """Process one message. Return 'written', 'duplicate', or 'dead_lettered'."""
     started = time.perf_counter()
-    with log_context(request_id=message_request_id(msg), offset=msg.offset()):
+    request_id = message_request_id(msg)
+    with log_context(request_id=request_id, offset=msg.offset()):
         try:
             event = parse_event(msg.value())
+            # Score once, before the retry loop. The score only reads history,
+            # so a database retry does not need a new one.
+            score = score_columns(score_event(event, request_id))
             is_new = with_retries(
-                lambda: write_event(db, event), settings.consumer_max_retries, sleep=sleep
+                lambda: write_event(db, event, score), settings.consumer_max_retries, sleep=sleep
             )
             outcome = "written" if is_new else "duplicate"
             log.debug(outcome, extra={"transaction_id": event["transaction_id"]})

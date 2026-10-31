@@ -3,9 +3,12 @@
 
 COMPOSE := docker compose
 PYTHON  ?= python3
+DEMO_COUNT ?= 2000
+# The live stream starts here (the generator's default start). History is before it.
+LIVE_START := 2026-11-01
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo history pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check train merchants
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -104,17 +107,30 @@ test-alerts: ## Validate Prometheus config and run the alert rule unit tests wit
 	docker run --rm -v "$(CURDIR)/dashboards/prometheus:/etc/prometheus:ro" -w /etc/prometheus \
 		--entrypoint promtool prom/prometheus:v2.55.1 test rules alerts_test.yml
 
-demo: up ## End to end: seed, stream 2000 transactions, simulate reviews, load warehouse, build marts
+demo: up ## End to end: seed, backfill 61 days of history, stream 2000 live transactions, simulate reviews, load warehouse, build marts
 	$(COMPOSE) --profile demo build generator
 	$(COMPOSE) run --rm generator seed
-	$(COMPOSE) run --rm generator stream --count 2000 --rate 0
-	@echo "Waiting for the consumer to catch up..."
-	@sleep 5
+	$(MAKE) history
+	$(COMPOSE) run --rm generator stream --count $(DEMO_COUNT) --rate 0
+	@# The consumer scores each purchase (about 50 ms), so it trails the API.
+	@# Wait until every live transaction is written, or the loader copies half a batch.
+	@set -a; . ./.env; set +a; bash scripts/wait_for_consumer.sh $(DEMO_COUNT) $(LIVE_START)
 	$(COMPOSE) run --rm generator simulate-reviews
 	@set -a; . ./.env; set +a; \
 	$(COMPOSE) exec -T postgres psql -U $$POSTGRES_USER -d $$APP_DB -f - < scripts/demo_summary.sql
 	$(MAKE) pipeline
 	$(MAKE) check-warehouse
+
+history: ## Backfill Sept 1 to Oct 31 (about 48,000 transactions) into the app database. Safe to rerun.
+	$(COMPOSE) run --rm generator history --out /data/history.jsonl
+	$(COMPOSE) run --rm --no-deps migrate python -m spendguard_api.backfill /data/history.jsonl
+
+train: ## Train and evaluate the fraud model from the warehouse, write ml/models and ml/reports
+	@set -a; . ./.env; set +a; cd ml && $(PYTHON) -m spendguard_ml train
+	@echo "Rebuild the scorer to serve the new model: docker compose up -d --build scorer"
+
+merchants: ## Categorize merchant descriptions with embeddings (needs: pip install -r ml/requirements-nlp.txt)
+	@set -a; . ./.env; set +a; cd ml && $(PYTHON) -m spendguard_ml merchants
 
 compose-check: env ## Validate docker-compose.yml with every profile
 	$(COMPOSE) --profile full config --quiet && echo "docker-compose.yml is valid"

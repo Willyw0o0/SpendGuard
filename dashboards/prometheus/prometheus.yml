@@ -24,6 +24,11 @@ scrape_configs:
     static_configs:
       - targets: ["consumer:9101"]
 
+  # Fraud scorer: requests by outcome, latency, alerts (Phase 6).
+  - job_name: scorer
+    static_configs:
+      - targets: ["scorer:8100"]
+
   - job_name: prometheus
     static_configs:
       - targets: ["localhost:9090"]

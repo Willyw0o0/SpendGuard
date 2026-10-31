@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PROM = f"http://localhost:{os.environ.get('PROMETHEUS_PORT', '9090')}"
 GRAFANA = f"http://localhost:{os.environ.get('GRAFANA_PORT', '3000')}"
-JOBS = {"collector", "api", "consumer", "prometheus"}
+JOBS = {"collector", "api", "consumer", "scorer", "prometheus"}
 KEY_METRICS = [
     "spendguard_pipeline_lag_seconds",
     "spendguard_data_freshness_seconds",

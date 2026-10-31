@@ -128,6 +128,24 @@ tests:
               summary: "12 events sent to the dead letter topic in 15 minutes"
               description: Inspect transactions.dlq in Redpanda Console (make up-tools, port 8080).
 
+  # Scorer failing: the consumer writes purchases without a score from minute 5.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_scorer_calls_total{job="consumer",outcome="failed"}'
+        values: "0 0 0 0 0 2 4 6 8 10 12 14 16 18 20 22"
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: ScorerFailing
+        exp_alerts: []
+      - eval_time: 14m
+        alertname: ScorerFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "20 purchases written without a fraud score in 10 minutes"
+              description: The consumer could not reach the scorer. Check the scorer container and its /health.
+
   # Consumer stalled: last message at t=0, API keeps publishing.
   # Same consumer silence with no API traffic is fine (nothing to consume).
   - interval: 1m

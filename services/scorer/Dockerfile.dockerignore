@@ -1,0 +1,9 @@
+# The scorer builds from the repo root. Send only what the Dockerfile copies,
+# not the whole repo (virtualenvs, data files, node_modules).
+*
+!services/scorer/requirements.txt
+!services/scorer/gunicorn.conf.py
+!services/scorer/spendguard_scorer
+!ml/spendguard_ml
+!ml/models/fraud_model.joblib
+**/__pycache__

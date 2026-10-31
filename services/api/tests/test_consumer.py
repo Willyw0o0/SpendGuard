@@ -114,7 +114,7 @@ def test_bad_message_goes_to_dead_letter_topic():
 
 
 def test_exhausted_retries_go_to_dead_letter_topic(monkeypatch):
-    def db_down(db, event):
+    def db_down(db, event, score=None):
         raise psycopg.OperationalError("db down")
 
     monkeypatch.setattr(consumer, "write_event", db_down)
@@ -126,7 +126,7 @@ def test_exhausted_retries_go_to_dead_letter_topic(monkeypatch):
 
 @pytest.mark.parametrize(("is_new", "expected"), [(True, "written"), (False, "duplicate")])
 def test_successful_write_outcomes(monkeypatch, is_new, expected):
-    monkeypatch.setattr(consumer, "write_event", lambda db, event: is_new)
+    monkeypatch.setattr(consumer, "write_event", lambda db, event, score=None: is_new)
     pub = FakePublisher()
     assert consumer.handle_message(msg_for(VALID_TXN), None, pub, SETTINGS) == expected
     assert pub.events == []  # nothing dead lettered
@@ -141,7 +141,7 @@ def metric(name: str, labels: dict | None = None) -> float:
 def test_outcomes_and_retries_are_counted(monkeypatch):
     calls = []
 
-    def flaky(db, event):
+    def flaky(db, event, score=None):
         calls.append(1)
         if len(calls) == 1:
             raise psycopg.OperationalError("blip")
@@ -184,3 +184,30 @@ def test_request_id_from_kafka_header_is_logged():
 def test_message_request_id_falls_back_to_new_id():
     assert consumer.message_request_id(FakeMessage(b"x", headers=[("request_id", b"abc")])) == "abc"
     assert len(consumer.message_request_id(FakeMessage(b"x"))) == 16
+
+
+def test_score_is_fetched_once_and_passed_to_the_write(monkeypatch):
+    """The consumer scores before the retry loop and writes the score columns."""
+    scored, writes = [], []
+
+    def fake_score(event, request_id=None):
+        scored.append(event["transaction_id"])
+        return {"score": 0.91, "is_alert": True, "model_version": "test-v1",
+                "reasons": [{"feature": "card_txns_10m"}]}  # fmt: skip
+
+    def flaky(db, event, score=None):
+        writes.append(score)
+        if len(writes) == 1:
+            raise psycopg.OperationalError("blip")
+        return True
+
+    monkeypatch.setattr(consumer, "score_event", fake_score)
+    monkeypatch.setattr(consumer, "write_event", flaky)
+    outcome = consumer.handle_message(
+        msg_for(VALID_TXN), None, FakePublisher(), SETTINGS, sleep=lambda s: None
+    )
+    assert outcome == "written"
+    assert len(scored) == 1  # not again on the retry
+    assert writes[1]["fraud_score"] == 0.91
+    assert writes[1]["model_alert"] is True
+    assert writes[1]["score_reasons"] == ["card_txns_10m"]

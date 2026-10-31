@@ -1,5 +1,6 @@
 """Unit tests for the synthetic transaction generator."""
 
+import json
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -211,3 +212,19 @@ def test_start_without_timezone_means_utc():
 
     assert parse_start("2026-11-10") == datetime(2026, 11, 10, tzinfo=UTC)
     assert parse_start("2026-11-10T05:00:00+00:00").tzinfo is not None
+
+
+def test_history_ends_right_before_the_live_start(tmp_path):
+    """The history file covers the days before --start, in order, with no overlap."""
+    from spendguard_generator.__main__ import main
+
+    out = tmp_path / "history.jsonl"
+    main(["--users", "20", "--start", "2026-11-01T00:00:00+00:00", "history", "--days", "3", "--out", str(out)])  # fmt: skip
+    times = [
+        datetime.fromisoformat(json.loads(line)["occurred_at"])
+        for line in out.read_text().splitlines()
+    ]
+    end = datetime(2026, 11, 1, tzinfo=UTC)
+    assert times and times == sorted(times)
+    assert times[0] >= end - timedelta(days=3)
+    assert times[-1] < end

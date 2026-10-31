@@ -97,7 +97,11 @@ One row per transaction, enriched with label, merchant risk flag, and cardholder
 | reviewed_at | timestamp with time zone |  | When an analyst made a decision. |
 | reviewed_by | text |  | Username of the analyst who decided. |
 | review_minutes | double precision |  | Minutes from queued_at to reviewed_at. Null while still open. |
-| fraud_score | numeric(5,4) |  | Model fraud probability, 0 to 1. Filled in from Phase 6. |
+| fraud_score | numeric(5,4) |  | Fraud model score, 0 to 1, from the scorer service. Null for history backfilled before the model went live, for refunds, and when the scorer was down. |
+| model_version | text |  | Version of the model that scored the purchase, for example random_forest-20261031. |
+| model_alert | boolean |  | True when fraud_score is at or above the model's alert threshold. |
+| score_reasons | text |  | Comma separated features that raised the score most (see ml/spendguard_ml/explain.py). |
+| scored_at | timestamp with time zone |  | When the scorer scored the purchase (UTC). |
 | is_fraud | boolean |  | Ground truth label. True means the transaction was fraud. |
 | fraud_pattern | text |  | Which synthetic fraud pattern produced the transaction, if fraud. |
 | updated_at | timestamp with time zone |  | Last change in the app database (UTC). |
@@ -147,6 +151,28 @@ Fraud exposure and risk tier per merchant location. Owner - risk analytics.
 | analyst_flagged_count | bigint |  | Purchases an analyst flagged as fraud. |
 | distinct_cards | bigint |  | Distinct cards used at the merchant. |
 | risk_tier | text |  | high (fraud rate 10% or more), medium (2% or more), low, or insufficient_data (under merchant_min_txns purchases). |
+
+### marts.mart_model_monitoring
+
+Daily fraud model health next to the rules, for days with scored purchases. Owner - data science.
+
+| Column | Type | PII | Description |
+| --- | --- | --- | --- |
+| date_day | date |  | UTC date (primary key). |
+| model_version | text |  | Model version that scored the day's purchases (the latest if it changed that day). |
+| purchase_count | bigint |  | Purchases that day. |
+| scored_count | bigint |  | Purchases with a fraud score. |
+| unscored_count | bigint |  | Purchases without a score. Above 0 means the scorer was down or slow. |
+| avg_score | numeric |  | Average fraud score. A sudden shift can mean the data changed (drift). |
+| model_alerts | bigint |  | Purchases at or above the model threshold. |
+| rule_alerts | bigint |  | Purchases the rules sent to review. |
+| fraud_count | bigint |  | Purchases labeled fraud. |
+| model_true_positives | bigint |  | Fraud purchases the model alerted on. |
+| rule_true_positives | bigint |  | Fraud purchases the rules sent to review. |
+| model_precision | numeric |  | model_true_positives / model_alerts. |
+| model_recall | numeric |  | model_true_positives / fraud_count. |
+| rule_precision | numeric |  | rule_true_positives / rule_alerts. |
+| rule_recall | numeric |  | rule_true_positives / fraud_count. |
 
 ### marts.mart_spend_by_category
 

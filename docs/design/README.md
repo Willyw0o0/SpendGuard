@@ -27,3 +27,7 @@ One page per major decision. Each doc uses the same four sections:
 | 016 | [Structured JSON logs with request and run ids](016-structured-logging.md) | 4 | Accepted |
 | 017 | [BI as code: Superset, an Excel report, and file extracts for Tableau](017-bi-and-reporting.md) | 5 | Accepted |
 | 018 | [Simulating the current review process](018-review-queue-simulation.md) | 5 | Accepted |
+| 019 | [Training history and one feature function for training and serving](019-history-and-shared-features.md) | 6 | Accepted |
+| 020 | [Choosing the fraud model and its alert threshold](020-fraud-model-and-threshold.md) | 6 | Accepted |
+| 021 | [Serving the model in a scorer service that fails open](021-scorer-service.md) | 6 | Accepted |
+| 022 | [Categorizing merchant descriptions with sentence embeddings](022-merchant-embeddings.md) | 6 | Accepted |

@@ -6,6 +6,7 @@
 -r pipelines/aws/requirements.txt
 -r pipelines/reconcile/requirements.txt
 -r dashboards/excel/requirements.txt
+-r ml/requirements.txt
 pytest==8.3.3
 PyYAML==6.0.2
 ruff==0.8.4

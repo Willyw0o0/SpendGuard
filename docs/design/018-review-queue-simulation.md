@@ -27,4 +27,4 @@ Option 3. `services/generator/spendguard_generator/review_sim.py` replays the pr
 
 - The numbers are only as good as the assumptions. They are knobs in one `Process` dataclass, which is the point: Phase 10 changes them (risk ordering, live queue, a third analyst) and measures the effect.
 - Simulated rows are marked `review_note = 'simulated review'` and `reviewed_by = sim_analyst_N`, so they can be told apart from API reviews.
-- The demo data covers 3 days, so trends are short. A longer `--start` window gives longer trends.
+- Since Phase 6 the demo holds 61 days of history plus 3 live days, so the simulation replays about 9 weeks of reviews.
