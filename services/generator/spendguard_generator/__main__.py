@@ -5,6 +5,7 @@ Examples
   python -m spendguard_generator seed --api-url http://localhost:8000
   python -m spendguard_generator stream --api-url http://localhost:8000 --count 500
   python -m spendguard_generator simulate-reviews   (needs POSTGRES_* and APP_DB)
+  python -m spendguard_generator history --days 61 --out data/history.jsonl
 
 Settings default to environment variables from .env, so Compose can run it
 without flags.
@@ -18,7 +19,7 @@ import logging
 import os
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from .client import ApiClient
@@ -78,6 +79,32 @@ def client(args: argparse.Namespace) -> ApiClient:
     return ApiClient(args.api_url, args.username, args.password)
 
 
+def cmd_history(args: argparse.Namespace) -> None:
+    """Write past transactions to a JSON Lines file, for the backfill loader.
+
+    The history covers the `days` before --start and stops right before it, so
+    the live stream that starts at --start continues it without overlap. Same
+    seed means the same users and cards, so a card's history and its live
+    transactions belong together. The fraud model trains on this history.
+    """
+    end = parse_start(args.start)
+    gen = TransactionGenerator(
+        seed=args.seed, n_users=args.users, fraud_share=args.fraud_share,
+        start=end - timedelta(days=args.days),
+    )  # fmt: skip
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    written = 0
+    with out.open("w") as f:
+        # The generator yields in time order, so stop at the first event past the end.
+        for txn in gen.transactions(10**9):
+            if datetime.fromisoformat(txn["occurred_at"]) >= end:
+                break
+            f.write(json.dumps(txn) + "\n")
+            written += 1
+    log.info("wrote history", extra={"transactions": written, "days": args.days, "out": str(out)})
+
+
 def cmd_seed(args: argparse.Namespace) -> None:
     """Create users, cards, and merchants through the API. Safe to rerun."""
     gen = build_generator(args)
@@ -135,6 +162,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             p.add_argument("--count", type=int, default=1000)
             p.add_argument("--rate", type=float, default=float(env("GENERATOR_RATE_PER_SEC", "0")))
         p.set_defaults(func=func)
+
+    p_hist = sub.add_parser("history", help="write past transactions to a JSON Lines file")
+    p_hist.add_argument("--days", type=int, default=int(env("HISTORY_DAYS", "61")))
+    p_hist.add_argument("--out", default="data/history.jsonl")
+    p_hist.set_defaults(func=cmd_history)
 
     p_sim = sub.add_parser(
         "simulate-reviews", help="give pending transactions a realistic review history"

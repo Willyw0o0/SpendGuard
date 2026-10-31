@@ -82,6 +82,10 @@ jobs:
         run: make demo
       - name: Rerun pipeline to prove loads are idempotent
         run: make pipeline && make check-warehouse
+      - name: Retrain the fraud model and check the model card still matches
+        # Training is seeded, so the same data gives the same numbers. The
+        # merchant embeddings (make merchants) need PyTorch and are not run here.
+        run: make train && python -m pytest ml/tests -q
       - name: Reconcile legacy queries with dbt rewrites
         run: make reconcile
       - name: Data dictionary is complete and committed

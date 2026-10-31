@@ -28,7 +28,10 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make lint` / `make fmt` | Check / fix ruff and black |
 | `make test` | Run all pytest tests (db and integration skip if the stack is down) |
 | `make test-unit` | Run tests that need no services |
-| `make demo` | End to end: stack, seed, stream 2000, loader, dbt build, warehouse checks |
+| `make demo` | End to end: stack, seed, 61 days of history, stream 2000 scored, reviews, loader, dbt build, checks |
+| `make history` | Backfill Sept 1 to Oct 31 into the app database (safe to rerun) |
+| `make train` | Train and evaluate the fraud model, write `ml/models` and `ml/reports` |
+| `make merchants` | Merchant description embeddings report (needs `ml/requirements-nlp.txt`) |
 | `make up-pipelines` | Core stack plus Airflow (UI on port 8081) |
 | `make pipeline` | Run loader and dbt build once, in the Airflow image |
 | `make check-warehouse` | Assert no duplicates and marts match raw |
@@ -58,7 +61,7 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `pipelines/airflow` | DAGs |
 | `pipelines/dbt` | dbt project |
 | `pipelines/legacy_sql`, `pipelines/reconcile` | Old queries and comparison script |
-| `ml` | Training, evaluation, model files |
+| `ml` | Shared features, training, evaluation, model file, model card |
 | `assistant` | NL to SQL agent and eval set |
 | `web` | React and TypeScript portal |
 | `dashboards` | Superset, Grafana, Tableau notes, Excel report |
@@ -80,10 +83,13 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - A new difference between a legacy query and its rewrite needs a `known_difference` in `pipelines/reconcile/checks.yaml`.
 - After a loader schema change (for example Phase 3 card hashing), run `make reset` so the warehouse tables are recreated.
 - dbt models must use cross database macros so they run on Postgres and Snowflake. Changing incremental model logic needs `dbt build --full-refresh` once.
-- Logging: call `setup_logging("<service>")` from `jsonlog.py` at startup. Never `logging.basicConfig`. Pass fields with `extra={...}` and ids with `log_context(...)`. The four `jsonlog.py` copies must stay identical.
+- Logging: call `setup_logging("<service>")` from `jsonlog.py` at startup. Never `logging.basicConfig`. Pass fields with `extra={...}` and ids with `log_context(...)`. The five `jsonlog.py` copies must stay identical.
 - Metrics: names start with `spendguard_`, counters end in `_total`, units in the name (`_seconds`). Label with route patterns, never raw ids. New alerts need a promtool test in `dashboards/prometheus/alerts_test.yml`.
 - Dashboards are JSON files in `dashboards/grafana/dashboards`. Edits in the Grafana UI are not saved.
 - Superset is code too: change `dashboards/superset/build_dashboard.py`, run `make superset-build`, commit the export. Superset datasets are mart tables, never custom SQL. Metric logic belongs in dbt.
 - BI tools and reports connect as `bi_reader` (read only, no PII), never as the pipeline user.
+- Fraud features live only in `ml/spendguard_ml/features.py`. Training and the scorer both call it. Never compute a feature anywhere else.
+- After `make train`, rebuild the scorer (`docker compose up -d --build scorer`) and update `ml/MODEL_CARD.md`. A test fails if the card and `ml/reports/metrics.json` disagree.
+- The consumer fails open: if the scorer is down, transactions are stored without a score.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.

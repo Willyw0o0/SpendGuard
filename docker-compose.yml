@@ -4,7 +4,7 @@
 # Add a profile for extras:     docker compose --profile tools up -d
 #
 # Profiles keep the default stack small. Later phases add services under these profiles:
-#   (no profile)  postgres, redpanda, migrate, api, consumer (core data path)
+#   (no profile)  postgres, redpanda, migrate, api, consumer, scorer (core data path)
 #   demo          generator (run on demand: docker compose run --rm generator ...)
 #   tools         redpanda-console for browsing topics
 #   pipelines     airflow webserver and scheduler (Phase 2)
@@ -140,6 +140,8 @@ services:
     image: spendguard-api:dev
     command: ["python", "-m", "spendguard_api.migrate"]
     restart: "no"
+    volumes:
+      - history-data:/data:ro  # read by `make history` (python -m spendguard_api.backfill)
     environment:
       <<: *app-env
       ADMIN_USERNAME: ${ADMIN_USERNAME}
@@ -175,9 +177,14 @@ services:
     environment:
       <<: *app-env
       CONSUMER_METRICS_PORT: "9101"  # Prometheus scrapes consumer:9101 inside the network
+      # The consumer asks the scorer for a fraud score before it writes each purchase.
+      SCORER_URL: http://scorer:8100
+      SCORER_TIMEOUT_SECONDS: ${SCORER_TIMEOUT_SECONDS}
     depends_on:
       migrate:
         condition: service_completed_successfully
+      scorer:
+        condition: service_healthy
     healthcheck:
       # The consumer touches this file on every poll. A stale file means a stuck consumer.
       test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/consumer-heartbeat') > 30)"]
@@ -185,6 +192,27 @@ services:
       timeout: 3s
       retries: 6
       start_period: 10s
+
+  # Fraud model behind a small HTTP API (Phase 6). Built from the repo root:
+  # it needs ml/spendguard_ml (feature code) and ml/models (the trained model).
+  scorer:
+    build:
+      context: .
+      dockerfile: services/scorer/Dockerfile
+    image: spendguard-scorer:dev
+    environment:
+      <<: *app-env
+    ports:
+      - "${SCORER_PORT}:8100"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
 
   # On demand job: docker compose run --rm generator seed | stream --count 500
   generator:
@@ -200,6 +228,7 @@ services:
       GENERATOR_USERS: ${GENERATOR_USERS}
       GENERATOR_RATE_PER_SEC: ${GENERATOR_RATE_PER_SEC}
       GENERATOR_FRAUD_SHARE: ${GENERATOR_FRAUD_SHARE}
+      HISTORY_DAYS: ${HISTORY_DAYS}
       # simulate-reviews writes review history straight to the app database.
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -208,6 +237,8 @@ services:
       APP_DB: ${APP_DB}
       LOG_FORMAT: ${LOG_FORMAT}
       LOG_LEVEL: ${LOG_LEVEL}
+    volumes:
+      - history-data:/data  # make history writes history.jsonl here for the backfill
     depends_on:
       api:
         condition: service_healthy
@@ -397,6 +428,7 @@ services:
 
 volumes:
   pgdata:
+  history-data:
   airflow-logs:
   airflow-exports:
   redpanda:

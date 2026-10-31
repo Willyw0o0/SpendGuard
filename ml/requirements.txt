@@ -1,0 +1,8 @@
+# Fraud model training and the shared feature code. The scorer image pins the same versions,
+# because a model saved with one scikit-learn version may not load in another.
+numpy==2.1.3
+scipy==1.14.1
+pandas==2.2.3
+scikit-learn==1.5.2
+joblib==1.4.2
+psycopg[binary]==3.2.3

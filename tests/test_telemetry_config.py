@@ -20,6 +20,8 @@ def exported_metrics() -> set[str]:
     for path in [
         ROOT / "services/api/spendguard_api/observability.py",
         ROOT / "services/api/spendguard_api/consumer.py",
+        ROOT / "services/api/spendguard_api/scoring.py",
+        ROOT / "services/scorer/spendguard_scorer/__init__.py",
     ]:
         names |= set(re.findall(r'"(spendguard_\w+)"', path.read_text()))
     return names

@@ -122,6 +122,11 @@ TABLES: dict[str, TableSpec] = {
                 Column("reviewed_by", "text", "VARCHAR"),
                 Column("review_note", "text", "VARCHAR"),
                 Column("fraud_score", "numeric(5,4)", "NUMBER(5,4)"),
+                # Phase 6: which model scored the purchase, did it alert, and why.
+                Column("model_version", "text", "VARCHAR"),
+                Column("model_alert", "boolean", "BOOLEAN"),
+                Column("score_reasons", "text", "VARCHAR", "array_to_string(score_reasons, ',')"),
+                Column("scored_at", "timestamptz", "TIMESTAMP_TZ"),
                 *_audit(),
             ],
         ),

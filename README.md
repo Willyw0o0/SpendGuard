@@ -14,7 +14,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | 3 | Data quality and reconciliation: dbt tests, PII masking, legacy SQL parity | Done |
 | 4 | Telemetry: Go metrics exporter, Prometheus, Grafana, alerts, JSON logs | Done |
 | 5 | Dashboards and reports: Superset, weekly Excel report, Tableau guide, program health SQL | Done |
-| 6 | Machine learning | Planned |
+| 6 | Machine learning: fraud classifier, isolation forest, merchant embeddings, scorer API, model card | Done |
 | 7 | LLM assistant | Planned |
 | 8 | Web portal | Planned |
 | 9 | Infrastructure and CI/CD | Planned |
@@ -28,7 +28,8 @@ flowchart LR
     api --> rp[(Redpanda)]
     rp --> consumer[Consumer] --> app[(Postgres app DB)]
     rp -. failed events .-> dlq[(Dead letter topic)]
-    api <--> scorer[Fraud scorer]
+    consumer <--> scorer[Fraud scorer]
+    scorer -. reads history .-> app
     app --> loader[Incremental loader] --> wh[(Warehouse<br/>Postgres or Snowflake)]
     airflow[Airflow] --> loader
     airflow --> dbt[dbt] --> wh
@@ -40,6 +41,7 @@ flowchart LR
     collector --> prom[Prometheus] --> grafana[Grafana]
     api -. metrics .-> prom
     consumer -. metrics .-> prom
+    scorer -. metrics .-> prom
     web[React portal] --> api
     web --> assistant
 ```
@@ -51,7 +53,7 @@ You need Docker with Compose v2, Python 3.12, and make.
 ```bash
 cp .env.example .env     # local settings, safe defaults
 make setup               # dev tools and git hooks
-make demo                # stack up, seed, stream 2000 transactions, load warehouse, build marts, check
+make demo                # stack up, seed, 61 days of history, stream 2000 scored transactions, load warehouse, build marts, check
 make reconcile           # compare 10 legacy queries with their dbt rewrites
 make test                # run every test (needs the stack for db and integration tests)
 make help                # list every command
@@ -62,6 +64,8 @@ After `make up`, the API is at http://localhost:8000. GraphiQL (a GraphQL editor
 Run the scheduled pipelines with `make up-pipelines`, then open Airflow at http://localhost:8081. Warehouse details and the Snowflake switch are in [pipelines/dbt/README.md](pipelines/dbt/README.md).
 
 Telemetry: `make up-telemetry`, then open Grafana at http://localhost:3000 (pipeline health and API latency dashboards) and Prometheus at http://localhost:9090. See [dashboards/README.md](dashboards/README.md).
+
+Fraud model: `make train` retrains from the warehouse. Results are in the [model card](ml/MODEL_CARD.md) and the [evaluation report](ml/reports/evaluation.md). The scorer runs on port 8100 ([services/scorer/README.md](services/scorer/README.md)). Merchant categories from text: [report](ml/reports/merchant_categories.md).
 
 Data quality: the latest [reconciliation report](docs/reports/reconciliation_report.md), the [data dictionary](docs/data_dictionary.md), and the [governance doc](docs/governance.md) (PII, roles, retention).
 
@@ -81,7 +85,7 @@ spendguard/
   pipelines/airflow/    ingest, transform, publish DAGs            (Phase 2)
   pipelines/aws/        Lambda, Step Functions, Glue               (Phase 2)
   pipelines/            legacy_sql, reconcile                      (Phase 3)
-  ml/                   features, training, evaluation             (Phase 6)
+  ml/                   features, training, evaluation, model card (Phase 6)
   assistant/            natural language to SQL agent              (Phase 7)
   web/                  React and TypeScript portal                (Phase 8)
   dashboards/           Superset, Grafana, Tableau notes, Excel    (Phases 4, 5)

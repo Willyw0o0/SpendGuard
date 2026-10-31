@@ -1,0 +1,261 @@
+merchant_id,merchant_description,merchant_category,text,cluster,cluster_category,zero_shot,knn
+mer_00001,TST* FRESH MART #1924 NEW YORK NY,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00002,FRESH MART #4112 AUSTIN TX,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00003,FRESH MART #1779 BOSTON MA,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00004,FRESH MART #9774 OAKLAND CA,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00005,SQ *GREEN BASKET #1635 AUSTIN TX,grocery,GREEN BASKET,9,restaurants,restaurants,restaurants
+mer_00006,GREEN BASKET #8379 DENVER CO,grocery,GREEN BASKET,9,restaurants,restaurants,restaurants
+mer_00007,POS CORNER GROCER #3357 ATLANTA GA,grocery,CORNER GROCER,0,gift_cards,grocery,travel
+mer_00008,TST* CORNER GROCER #3711 LOS ANGELES CA,grocery,CORNER GROCER,0,gift_cards,grocery,travel
+mer_00009,POS CORNER GROCER #206 CHICAGO IL,grocery,CORNER GROCER,0,gift_cards,grocery,travel
+mer_00010,CORNER GROCER #5674 HOUSTON TX,grocery,CORNER GROCER,0,gift_cards,grocery,travel
+mer_00011,VALLEY FOODS #5614 BROOKLYN NY,grocery,VALLEY FOODS,4,grocery,restaurants,grocery
+mer_00012,PAYPAL *VALLEY FOODS #6324 BROOKLYN NY,grocery,VALLEY FOODS,4,grocery,restaurants,grocery
+mer_00013,HARVEST MARKET #9991 HOUSTON TX,grocery,HARVEST MARKET,4,grocery,grocery,grocery
+mer_00014,HARVEST MARKET #7627 MIAMI FL,grocery,HARVEST MARKET,4,grocery,grocery,grocery
+mer_00015,TST* HARVEST MARKET #6301 BROOKLYN NY,grocery,HARVEST MARKET,4,grocery,grocery,grocery
+mer_00016,SQ *BLUE BOTTLE CAFE #6025 DENVER CO,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00017,SQ *BLUE BOTTLE CAFE #1239 NEW YORK NY,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00018,SQ *BLUE BOTTLE CAFE #4841 BROOKLYN NY,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00019,TST* BLUE BOTTLE CAFE #1754 OAKLAND CA,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00020,PAYPAL *TACO HOUSE #6077 CHICAGO IL,restaurants,TACO HOUSE,7,entertainment,restaurants,restaurants
+mer_00021,TST* TACO HOUSE #5920 AUSTIN TX,restaurants,TACO HOUSE,7,entertainment,restaurants,restaurants
+mer_00022,TACO HOUSE #1269 DENVER CO,restaurants,TACO HOUSE,7,entertainment,restaurants,restaurants
+mer_00023,DEBIT PIZZA PALACE #4110 CHICAGO IL,restaurants,PIZZA PALACE,7,entertainment,restaurants,travel
+mer_00024,SQ *PIZZA PALACE #6316 HOUSTON TX,restaurants,PIZZA PALACE,7,entertainment,restaurants,travel
+mer_00025,SQ *PIZZA PALACE #5413 NEW YORK NY,restaurants,PIZZA PALACE,7,entertainment,restaurants,travel
+mer_00026,POS PIZZA PALACE #625 SEATTLE WA,restaurants,PIZZA PALACE,7,entertainment,restaurants,travel
+mer_00027,PAYPAL *NOODLE BAR #1184 AUSTIN TX,restaurants,NOODLE BAR,1,electronics,restaurants,restaurants
+mer_00028,DEBIT NOODLE BAR #3583 BOSTON MA,restaurants,NOODLE BAR,1,electronics,restaurants,restaurants
+mer_00029,DEBIT NOODLE BAR #6582 BOSTON MA,restaurants,NOODLE BAR,1,electronics,restaurants,restaurants
+mer_00030,SQ *BURGER STOP #4439 CHICAGO IL,restaurants,BURGER STOP,4,grocery,restaurants,gas
+mer_00031,TST* BURGER STOP #9297 MIAMI FL,restaurants,BURGER STOP,4,grocery,restaurants,gas
+mer_00032,POS SUSHI GO #9677 OAKLAND CA,restaurants,SUSHI GO,4,grocery,restaurants,restaurants
+mer_00033,SUSHI GO #6030 AUSTIN TX,restaurants,SUSHI GO,4,grocery,restaurants,restaurants
+mer_00034,SUSHI GO #8448 LOS ANGELES CA,restaurants,SUSHI GO,4,grocery,restaurants,restaurants
+mer_00035,SUSHI GO #871 BROOKLYN NY,restaurants,SUSHI GO,4,grocery,restaurants,restaurants
+mer_00036,POS FUEL STOP #2721 BOSTON MA,gas,FUEL STOP,3,gas,gas,restaurants
+mer_00037,POS FUEL STOP #9871 BROOKLYN NY,gas,FUEL STOP,3,gas,gas,restaurants
+mer_00038,DEBIT FUEL STOP #6352 DENVER CO,gas,FUEL STOP,3,gas,gas,restaurants
+mer_00039,FUEL STOP #8769 HOUSTON TX,gas,FUEL STOP,3,gas,gas,restaurants
+mer_00040,TST* QUICK GAS #1976 BOSTON MA,gas,QUICK GAS,3,gas,gas,gas
+mer_00041,TST* QUICK GAS #5673 BROOKLYN NY,gas,QUICK GAS,3,gas,gas,gas
+mer_00042,DEBIT QUICK GAS #7223 CHICAGO IL,gas,QUICK GAS,3,gas,gas,gas
+mer_00043,TST* QUICK GAS #153 ATLANTA GA,gas,QUICK GAS,3,gas,gas,gas
+mer_00044,ROADSIDE FUEL #3027 MIAMI FL,gas,ROADSIDE FUEL,3,gas,gas,gas
+mer_00045,SQ *ROADSIDE FUEL #4989 BOSTON MA,gas,ROADSIDE FUEL,3,gas,gas,gas
+mer_00046,ROADSIDE FUEL #2604 SEATTLE WA,gas,ROADSIDE FUEL,3,gas,gas,gas
+mer_00047,ROADSIDE FUEL #8937 MIAMI FL,gas,ROADSIDE FUEL,3,gas,gas,gas
+mer_00048,PETRO PLUS #5410 LOS ANGELES CA,gas,PETRO PLUS,1,electronics,restaurants,online_retail
+mer_00049,TST* PETRO PLUS #1932 SEATTLE WA,gas,PETRO PLUS,1,electronics,restaurants,online_retail
+mer_00050,SQ *PETRO PLUS #4023 NEW YORK NY,gas,PETRO PLUS,1,electronics,restaurants,online_retail
+mer_00051,PETRO PLUS #9395 BROOKLYN NY,gas,PETRO PLUS,1,electronics,restaurants,online_retail
+mer_00052,SHOPNOW #8062 BROOKLYN NY,online_retail,SHOPNOW,1,electronics,online_retail,grocery
+mer_00053,DEBIT SHOPNOW #2203 BOSTON MA,online_retail,SHOPNOW,1,electronics,online_retail,grocery
+mer_00054,TST* SHOPNOW #9107 CHICAGO IL,online_retail,SHOPNOW,1,electronics,online_retail,grocery
+mer_00055,POS SHOPNOW #8745 DENVER CO,online_retail,SHOPNOW,1,electronics,online_retail,grocery
+mer_00056,SQ *MEGASTORE ONLINE #8935 ATLANTA GA,online_retail,MEGASTORE ONLINE,4,grocery,online_retail,electronics
+mer_00057,PAYPAL *MEGASTORE ONLINE #5207 OAKLAND CA,online_retail,MEGASTORE ONLINE,4,grocery,online_retail,electronics
+mer_00058,BOXDROP #8579 LOS ANGELES CA,online_retail,BOXDROP,5,online_retail,gift_cards,wire_transfer
+mer_00059,BOXDROP #4161 AUSTIN TX,online_retail,BOXDROP,5,online_retail,gift_cards,wire_transfer
+mer_00060,SQ *BOXDROP #5639 NEW YORK NY,online_retail,BOXDROP,5,online_retail,gift_cards,wire_transfer
+mer_00061,CLICKCART #3708 NEW YORK NY,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00062,CLICKCART #1064 AUSTIN TX,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00063,CLICKCART #614 SEATTLE WA,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00064,TST* CLICKCART #8523 AUSTIN TX,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00065,SKYWAY AIRLINES #8053 AUSTIN TX,travel,SKYWAY AIRLINES,7,entertainment,travel,gambling
+mer_00066,DEBIT SKYWAY AIRLINES #9455 DENVER CO,travel,SKYWAY AIRLINES,7,entertainment,travel,gambling
+mer_00067,POS SKYWAY AIRLINES #4081 LOS ANGELES CA,travel,SKYWAY AIRLINES,7,entertainment,travel,gambling
+mer_00068,SKYWAY AIRLINES #3219 BROOKLYN NY,travel,SKYWAY AIRLINES,7,entertainment,travel,gambling
+mer_00069,POS GRAND HOTEL #7162 SEATTLE WA,travel,GRAND HOTEL,7,entertainment,travel,restaurants
+mer_00070,GRAND HOTEL #6835 LOS ANGELES CA,travel,GRAND HOTEL,7,entertainment,travel,restaurants
+mer_00071,POS GRAND HOTEL #1712 NEW YORK NY,travel,GRAND HOTEL,7,entertainment,travel,restaurants
+mer_00072,SQ *GRAND HOTEL #5659 BROOKLYN NY,travel,GRAND HOTEL,7,entertainment,travel,restaurants
+mer_00073,DEBIT RIDE SHARE #3216 MIAMI FL,travel,RIDE SHARE,5,online_retail,travel,gift_cards
+mer_00074,RIDE SHARE #2396 OAKLAND CA,travel,RIDE SHARE,5,online_retail,travel,gift_cards
+mer_00075,TRAIN LINES #7679 AUSTIN TX,travel,TRAIN LINES,3,gas,gas,wire_transfer
+mer_00076,TRAIN LINES #7360 MIAMI FL,travel,TRAIN LINES,3,gas,gas,wire_transfer
+mer_00077,TRAIN LINES #928 BOSTON MA,travel,TRAIN LINES,3,gas,gas,wire_transfer
+mer_00078,POS TECH DEPOT #3972 CHICAGO IL,electronics,TECH DEPOT,1,electronics,electronics,electronics
+mer_00079,SQ *TECH DEPOT #8056 LOS ANGELES CA,electronics,TECH DEPOT,1,electronics,electronics,electronics
+mer_00080,POS GADGET WORLD #1060 CHICAGO IL,electronics,GADGET WORLD,6,wire_transfer,electronics,gift_cards
+mer_00081,TST* GADGET WORLD #135 OAKLAND CA,electronics,GADGET WORLD,6,wire_transfer,electronics,gift_cards
+mer_00082,POS GADGET WORLD #7554 HOUSTON TX,electronics,GADGET WORLD,6,wire_transfer,electronics,gift_cards
+mer_00083,DEBIT BYTE SHOP #9205 BOSTON MA,electronics,BYTE SHOP,1,electronics,electronics,online_retail
+mer_00084,TST* BYTE SHOP #2636 AUSTIN TX,electronics,BYTE SHOP,1,electronics,electronics,online_retail
+mer_00085,BYTE SHOP #3666 NEW YORK NY,electronics,BYTE SHOP,1,electronics,electronics,online_retail
+mer_00086,BYTE SHOP #5238 NEW YORK NY,electronics,BYTE SHOP,1,electronics,electronics,online_retail
+mer_00087,CINEMA CITY #7911 MIAMI FL,entertainment,CINEMA CITY,7,entertainment,entertainment,restaurants
+mer_00088,CINEMA CITY #1031 MIAMI FL,entertainment,CINEMA CITY,7,entertainment,entertainment,restaurants
+mer_00089,CINEMA CITY #3144 BROOKLYN NY,entertainment,CINEMA CITY,7,entertainment,entertainment,restaurants
+mer_00090,CINEMA CITY #3953 OAKLAND CA,entertainment,CINEMA CITY,7,entertainment,entertainment,restaurants
+mer_00091,STREAMFLIX #4133 DENVER CO,entertainment,STREAMFLIX,1,electronics,entertainment,utilities
+mer_00092,PAYPAL *STREAMFLIX #1443 OAKLAND CA,entertainment,STREAMFLIX,1,electronics,entertainment,utilities
+mer_00093,PAYPAL *STREAMFLIX #4372 AUSTIN TX,entertainment,STREAMFLIX,1,electronics,entertainment,utilities
+mer_00094,POS STREAMFLIX #4010 HOUSTON TX,entertainment,STREAMFLIX,1,electronics,entertainment,utilities
+mer_00095,PAYPAL *GAME ZONE #5015 LOS ANGELES CA,entertainment,GAME ZONE,7,entertainment,gambling,restaurants
+mer_00096,DEBIT GAME ZONE #1288 NEW YORK NY,entertainment,GAME ZONE,7,entertainment,gambling,restaurants
+mer_00097,CONCERT HALL #9324 BROOKLYN NY,entertainment,CONCERT HALL,7,entertainment,entertainment,restaurants
+mer_00098,TST* CONCERT HALL #8908 AUSTIN TX,entertainment,CONCERT HALL,7,entertainment,entertainment,restaurants
+mer_00099,CONCERT HALL #2270 SEATTLE WA,entertainment,CONCERT HALL,7,entertainment,entertainment,restaurants
+mer_00100,TST* CONCERT HALL #4102 SEATTLE WA,entertainment,CONCERT HALL,7,entertainment,entertainment,restaurants
+mer_00101,TST* CITY POWER #7279 MIAMI FL,utilities,CITY POWER,7,entertainment,utilities,entertainment
+mer_00102,TST* CITY POWER #8766 NEW YORK NY,utilities,CITY POWER,7,entertainment,utilities,entertainment
+mer_00103,TST* WATERWORKS #1797 CHICAGO IL,utilities,WATERWORKS,9,restaurants,utilities,electronics
+mer_00104,WATERWORKS #1991 BROOKLYN NY,utilities,WATERWORKS,9,restaurants,utilities,electronics
+mer_00105,SQ *WATERWORKS #4562 HOUSTON TX,utilities,WATERWORKS,9,restaurants,utilities,electronics
+mer_00106,TST* WATERWORKS #5717 AUSTIN TX,utilities,WATERWORKS,9,restaurants,utilities,electronics
+mer_00107,FIBERNET #8104 HOUSTON TX,utilities,FIBERNET,3,gas,wire_transfer,wire_transfer
+mer_00108,POS FIBERNET #1612 BOSTON MA,utilities,FIBERNET,3,gas,wire_transfer,wire_transfer
+mer_00109,FIBERNET #4633 NEW YORK NY,utilities,FIBERNET,3,gas,wire_transfer,wire_transfer
+mer_00110,TST* FIBERNET #5564 CHICAGO IL,utilities,FIBERNET,3,gas,wire_transfer,wire_transfer
+mer_00111,POS MOBILE TEL #7339 MIAMI FL,utilities,MOBILE TEL,5,online_retail,travel,electronics
+mer_00112,MOBILE TEL #9289 NEW YORK NY,utilities,MOBILE TEL,5,online_retail,travel,electronics
+mer_00113,WELL PHARMACY #2542 MIAMI FL,health,WELL PHARMACY,11,health,health,health
+mer_00114,WELL PHARMACY #6149 DENVER CO,health,WELL PHARMACY,11,health,health,health
+mer_00115,TST* CARE CLINIC #2188 NEW YORK NY,health,CARE CLINIC,7,entertainment,health,travel
+mer_00116,PAYPAL *CARE CLINIC #6074 NEW YORK NY,health,CARE CLINIC,7,entertainment,health,travel
+mer_00117,SQ *CARE CLINIC #3541 BOSTON MA,health,CARE CLINIC,7,entertainment,health,travel
+mer_00118,POS VITAL DRUG #1784 SEATTLE WA,health,VITAL DRUG,11,health,health,gas
+mer_00119,VITAL DRUG #2632 AUSTIN TX,health,VITAL DRUG,11,health,health,gas
+mer_00120,VITAL DRUG #3000 OAKLAND CA,health,VITAL DRUG,11,health,health,gas
+mer_00121,PAYPAL *VITAL DRUG #3038 ATLANTA GA,health,VITAL DRUG,11,health,health,gas
+mer_00122,GIFT HUB #4165 HOUSTON TX,gift_cards,GIFT HUB,1,electronics,gift_cards,electronics
+mer_00123,GIFT HUB #1871 OAKLAND CA,gift_cards,GIFT HUB,1,electronics,gift_cards,electronics
+mer_00124,SQ *GIFT HUB #7811 AUSTIN TX,gift_cards,GIFT HUB,1,electronics,gift_cards,electronics
+mer_00125,SQ *CARD MALL #5828 HOUSTON TX,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00126,SQ *CARD MALL #3752 NEW YORK NY,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00127,TST* CARD MALL #6628 SEATTLE WA,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00128,POS EGIFT DIRECT #4673 SEATTLE WA,gift_cards,EGIFT DIRECT,2,crypto,online_retail,crypto
+mer_00129,EGIFT DIRECT #8885 SEATTLE WA,gift_cards,EGIFT DIRECT,2,crypto,online_retail,crypto
+mer_00130,TST* COINSWAP #4379 CHICAGO IL,crypto,COINSWAP,1,electronics,crypto,grocery
+mer_00131,POS COINSWAP #726 BROOKLYN NY,crypto,COINSWAP,1,electronics,crypto,grocery
+mer_00132,BLOCK EXCHANGE #5239 OAKLAND CA,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00133,SQ *BLOCK EXCHANGE #6411 DENVER CO,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00134,POS BLOCK EXCHANGE #4273 NEW YORK NY,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00135,SQ *CRYPTO NOW #8618 MIAMI FL,crypto,CRYPTO NOW,10,wire_transfer,crypto,crypto
+mer_00136,CRYPTO NOW #6067 OAKLAND CA,crypto,CRYPTO NOW,10,wire_transfer,crypto,crypto
+mer_00137,PAYPAL *FAST WIRE #5509 DENVER CO,wire_transfer,FAST WIRE,3,gas,wire_transfer,gas
+mer_00138,TST* FAST WIRE #2141 ATLANTA GA,wire_transfer,FAST WIRE,3,gas,wire_transfer,gas
+mer_00139,POS FAST WIRE #8408 HOUSTON TX,wire_transfer,FAST WIRE,3,gas,wire_transfer,gas
+mer_00140,TST* FAST WIRE #5444 OAKLAND CA,wire_transfer,FAST WIRE,3,gas,wire_transfer,gas
+mer_00141,POS GLOBAL REMIT #2185 AUSTIN TX,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00142,GLOBAL REMIT #6311 BOSTON MA,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00143,POS GLOBAL REMIT #9424 HOUSTON TX,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00144,TST* GLOBAL REMIT #9077 NEW YORK NY,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00145,PAYPAL *MONEY SEND #3543 OAKLAND CA,wire_transfer,MONEY SEND,10,wire_transfer,wire_transfer,wire_transfer
+mer_00146,DEBIT MONEY SEND #7718 LOS ANGELES CA,wire_transfer,MONEY SEND,10,wire_transfer,wire_transfer,wire_transfer
+mer_00147,DEBIT MONEY SEND #3601 MIAMI FL,wire_transfer,MONEY SEND,10,wire_transfer,wire_transfer,wire_transfer
+mer_00148,LUCKY BET #2880 BOSTON MA,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00149,PAYPAL *LUCKY BET #4749 MIAMI FL,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00150,TST* LUCKY BET #1630 AUSTIN TX,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00151,LUCKY BET #3780 AUSTIN TX,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00152,DEBIT ACE CASINO #857 AUSTIN TX,gambling,ACE CASINO,7,entertainment,gambling,restaurants
+mer_00153,POS ACE CASINO #1293 LOS ANGELES CA,gambling,ACE CASINO,7,entertainment,gambling,restaurants
+mer_00154,POS SPORTS WAGER #9531 AUSTIN TX,gambling,SPORTS WAGER,8,gambling,gambling,wire_transfer
+mer_00155,SQ *SPORTS WAGER #8199 OAKLAND CA,gambling,SPORTS WAGER,8,gambling,gambling,wire_transfer
+mer_00156,SPORTS WAGER #2517 BOSTON MA,gambling,SPORTS WAGER,8,gambling,gambling,wire_transfer
+mer_00157,SQ *SPORTS WAGER #1846 OAKLAND CA,gambling,SPORTS WAGER,8,gambling,gambling,wire_transfer
+mer_00158,DEBIT GREEN BASKET #8586 CA,grocery,GREEN BASKET,9,restaurants,restaurants,restaurants
+mer_00159,SQ *BLUE BOTTLE CAFE #9232 CA,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00160,FUEL STOP #7578 CA,gas,FUEL STOP,3,gas,gas,restaurants
+mer_00161,PAYPAL *CLICKCART #8802 CA,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00162,POS TRAIN LINES #8370 CA,travel,TRAIN LINES,3,gas,gas,wire_transfer
+mer_00163,BYTE SHOP #7405 CA,electronics,BYTE SHOP,1,electronics,electronics,online_retail
+mer_00164,TST* CONCERT HALL #7473 CA,entertainment,CONCERT HALL,7,entertainment,entertainment,restaurants
+mer_00165,DEBIT WATERWORKS #4643 CA,utilities,WATERWORKS,9,restaurants,utilities,electronics
+mer_00166,TST* VITAL DRUG #4019 CA,health,VITAL DRUG,11,health,health,gas
+mer_00167,TST* CARD MALL #1369 CA,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00168,PAYPAL *COINSWAP #4551 CA,crypto,COINSWAP,1,electronics,crypto,grocery
+mer_00169,GLOBAL REMIT #8949 CA,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00170,SQ *LUCKY BET #2571 CA,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00171,SQ *VALLEY FOODS #2603 MX,grocery,VALLEY FOODS,4,grocery,restaurants,grocery
+mer_00172,POS BLUE BOTTLE CAFE #6897 MX,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00173,DEBIT ROADSIDE FUEL #8990 MX,gas,ROADSIDE FUEL,3,gas,gas,gas
+mer_00174,SQ *CLICKCART #1120 MX,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00175,TRAIN LINES #6481 MX,travel,TRAIN LINES,3,gas,gas,wire_transfer
+mer_00176,DEBIT BYTE SHOP #6332 MX,electronics,BYTE SHOP,1,electronics,electronics,online_retail
+mer_00177,TST* CINEMA CITY #5863 MX,entertainment,CINEMA CITY,7,entertainment,entertainment,restaurants
+mer_00178,SQ *MOBILE TEL #6965 MX,utilities,MOBILE TEL,5,online_retail,travel,electronics
+mer_00179,TST* CARE CLINIC #3695 MX,health,CARE CLINIC,7,entertainment,health,travel
+mer_00180,CARD MALL #8056 MX,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00181,POS BLOCK EXCHANGE #5607 MX,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00182,DEBIT MONEY SEND #2804 MX,wire_transfer,MONEY SEND,10,wire_transfer,wire_transfer,wire_transfer
+mer_00183,LUCKY BET #8851 MX,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00184,VALLEY FOODS #9797 GB,grocery,VALLEY FOODS,4,grocery,restaurants,grocery
+mer_00185,BLUE BOTTLE CAFE #7122 GB,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00186,PETRO PLUS #3077 GB,gas,PETRO PLUS,1,electronics,restaurants,online_retail
+mer_00187,PAYPAL *BOXDROP #6311 GB,online_retail,BOXDROP,5,online_retail,gift_cards,wire_transfer
+mer_00188,PAYPAL *GRAND HOTEL #7549 GB,travel,GRAND HOTEL,7,entertainment,travel,restaurants
+mer_00189,TST* GADGET WORLD #6311 GB,electronics,GADGET WORLD,6,wire_transfer,electronics,gift_cards
+mer_00190,CONCERT HALL #4233 GB,entertainment,CONCERT HALL,7,entertainment,entertainment,restaurants
+mer_00191,MOBILE TEL #417 GB,utilities,MOBILE TEL,5,online_retail,travel,electronics
+mer_00192,CARE CLINIC #3773 GB,health,CARE CLINIC,7,entertainment,health,travel
+mer_00193,EGIFT DIRECT #759 GB,gift_cards,EGIFT DIRECT,2,crypto,online_retail,crypto
+mer_00194,COINSWAP #3366 GB,crypto,COINSWAP,1,electronics,crypto,grocery
+mer_00195,SQ *MONEY SEND #2596 GB,wire_transfer,MONEY SEND,10,wire_transfer,wire_transfer,wire_transfer
+mer_00196,LUCKY BET #7858 GB,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00197,DEBIT BURGER STOP #3671 FR,restaurants,BURGER STOP,4,grocery,restaurants,gas
+mer_00198,RIDE SHARE #6143 FR,travel,RIDE SHARE,5,online_retail,travel,gift_cards
+mer_00199,TST* SHOPNOW #2783 FR,online_retail,SHOPNOW,1,electronics,online_retail,grocery
+mer_00200,FRESH MART #9581 FR,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00201,POS CARD MALL #9533 FR,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00202,BLOCK EXCHANGE #3349 FR,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00203,MONEY SEND #4078 FR,wire_transfer,MONEY SEND,10,wire_transfer,wire_transfer,wire_transfer
+mer_00204,SPORTS WAGER #5041 FR,gambling,SPORTS WAGER,8,gambling,gambling,wire_transfer
+mer_00205,PAYPAL *BURGER STOP #772 DE,restaurants,BURGER STOP,4,grocery,restaurants,gas
+mer_00206,TRAIN LINES #6171 DE,travel,TRAIN LINES,3,gas,gas,wire_transfer
+mer_00207,POS BOXDROP #307 DE,online_retail,BOXDROP,5,online_retail,gift_cards,wire_transfer
+mer_00208,POS VALLEY FOODS #1829 DE,grocery,VALLEY FOODS,4,grocery,restaurants,grocery
+mer_00209,CARD MALL #7632 DE,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00210,TST* BLOCK EXCHANGE #2985 DE,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00211,DEBIT MONEY SEND #8917 DE,wire_transfer,MONEY SEND,10,wire_transfer,wire_transfer,wire_transfer
+mer_00212,TST* ACE CASINO #7236 DE,gambling,ACE CASINO,7,entertainment,gambling,restaurants
+mer_00213,PIZZA PALACE #4122 BR,restaurants,PIZZA PALACE,7,entertainment,restaurants,travel
+mer_00214,SQ *RIDE SHARE #7485 BR,travel,RIDE SHARE,5,online_retail,travel,gift_cards
+mer_00215,POS CLICKCART #9436 BR,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00216,DEBIT CORNER GROCER #570 BR,grocery,CORNER GROCER,0,gift_cards,grocery,travel
+mer_00217,DEBIT CARD MALL #3079 BR,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00218,TST* COINSWAP #5913 BR,crypto,COINSWAP,1,electronics,crypto,grocery
+mer_00219,TST* GLOBAL REMIT #4681 BR,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00220,SQ *SPORTS WAGER #266 BR,gambling,SPORTS WAGER,8,gambling,gambling,wire_transfer
+mer_00221,POS BLUE BOTTLE CAFE #4054 NG,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00222,SQ *TRAIN LINES #9196 NG,travel,TRAIN LINES,3,gas,gas,wire_transfer
+mer_00223,DEBIT CLICKCART #8141 NG,online_retail,CLICKCART,5,online_retail,online_retail,online_retail
+mer_00224,TST* FRESH MART #1624 NG,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00225,SQ *GIFT HUB #6725 NG,gift_cards,GIFT HUB,1,electronics,gift_cards,electronics
+mer_00226,PAYPAL *BLOCK EXCHANGE #9628 NG,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00227,PAYPAL *GLOBAL REMIT #9168 NG,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00228,PAYPAL *ACE CASINO #9117 NG,gambling,ACE CASINO,7,entertainment,gambling,restaurants
+mer_00229,TST* PIZZA PALACE #7534 IN,restaurants,PIZZA PALACE,7,entertainment,restaurants,travel
+mer_00230,SQ *RIDE SHARE #4218 IN,travel,RIDE SHARE,5,online_retail,travel,gift_cards
+mer_00231,PAYPAL *SHOPNOW #3255 IN,online_retail,SHOPNOW,1,electronics,online_retail,grocery
+mer_00232,FRESH MART #8879 IN,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00233,DEBIT GIFT HUB #3645 IN,gift_cards,GIFT HUB,1,electronics,gift_cards,electronics
+mer_00234,TST* BLOCK EXCHANGE #9759 IN,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00235,TST* FAST WIRE #3280 IN,wire_transfer,FAST WIRE,3,gas,wire_transfer,gas
+mer_00236,LUCKY BET #6012 IN,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00237,PIZZA PALACE #331 JP,restaurants,PIZZA PALACE,7,entertainment,restaurants,travel
+mer_00238,RIDE SHARE #845 JP,travel,RIDE SHARE,5,online_retail,travel,gift_cards
+mer_00239,DEBIT BOXDROP #2168 JP,online_retail,BOXDROP,5,online_retail,gift_cards,wire_transfer
+mer_00240,TST* FRESH MART #300 JP,grocery,FRESH MART,4,grocery,grocery,online_retail
+mer_00241,DEBIT CARD MALL #7943 JP,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00242,BLOCK EXCHANGE #3120 JP,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00243,GLOBAL REMIT #7927 JP,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00244,DEBIT LUCKY BET #6665 JP,gambling,LUCKY BET,12,gambling,gambling,gambling
+mer_00245,BLUE BOTTLE CAFE #9553 AU,restaurants,BLUE BOTTLE CAFE,9,restaurants,restaurants,restaurants
+mer_00246,TST* GRAND HOTEL #2544 AU,travel,GRAND HOTEL,7,entertainment,travel,restaurants
+mer_00247,SHOPNOW #4166 AU,online_retail,SHOPNOW,1,electronics,online_retail,grocery
+mer_00248,SQ *HARVEST MARKET #6918 AU,grocery,HARVEST MARKET,4,grocery,grocery,grocery
+mer_00249,DEBIT EGIFT DIRECT #6332 AU,gift_cards,EGIFT DIRECT,2,crypto,online_retail,crypto
+mer_00250,POS BLOCK EXCHANGE #4971 AU,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00251,GLOBAL REMIT #9416 AU,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00252,SQ *SPORTS WAGER #1725 AU,gambling,SPORTS WAGER,8,gambling,gambling,wire_transfer
+mer_00253,TST* SUSHI GO #3557 RU,restaurants,SUSHI GO,4,grocery,restaurants,restaurants
+mer_00254,SQ *SKYWAY AIRLINES #2673 RU,travel,SKYWAY AIRLINES,7,entertainment,travel,gambling
+mer_00255,MEGASTORE ONLINE #9143 RU,online_retail,MEGASTORE ONLINE,4,grocery,online_retail,electronics
+mer_00256,POS GREEN BASKET #143 RU,grocery,GREEN BASKET,9,restaurants,restaurants,restaurants
+mer_00257,DEBIT CARD MALL #9829 RU,gift_cards,CARD MALL,0,gift_cards,gift_cards,entertainment
+mer_00258,SQ *BLOCK EXCHANGE #634 RU,crypto,BLOCK EXCHANGE,2,crypto,crypto,gift_cards
+mer_00259,DEBIT GLOBAL REMIT #4732 RU,wire_transfer,GLOBAL REMIT,6,wire_transfer,wire_transfer,wire_transfer
+mer_00260,TST* LUCKY BET #3924 RU,gambling,LUCKY BET,12,gambling,gambling,gambling

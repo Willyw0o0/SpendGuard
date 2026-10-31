@@ -157,7 +157,17 @@ models:
       - name: review_minutes
         description: Minutes from queued_at to reviewed_at. Null while still open.
       - name: fraud_score
-        description: Model fraud probability, 0 to 1. Filled in from Phase 6.
+        description: Fraud model score, 0 to 1, from the scorer service. Null for history backfilled before the model went live, for refunds, and when the scorer was down.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
+      - name: model_version
+        description: Version of the model that scored the purchase, for example random_forest-20261031.
+      - name: model_alert
+        description: True when fraud_score is at or above the model's alert threshold.
+      - name: score_reasons
+        description: Comma separated features that raised the score most (see ml/spendguard_ml/explain.py).
+      - name: scored_at
+        description: When the scorer scored the purchase (UTC).
       - name: is_fraud
         description: Ground truth label. True means the transaction was fraud.
       - name: fraud_pattern
@@ -316,3 +326,42 @@ models:
         description: true_positives / fraud_count. Share of fraud the rules catch.
         data_tests:
           - value_between: {min_value: 0, max_value: 1}
+
+  - name: mart_model_monitoring
+    description: Daily fraud model health next to the rules, for days with scored purchases. Owner - data science.
+    columns:
+      - name: date_day
+        description: UTC date (primary key).
+        data_tests: [unique, not_null]
+      - name: model_version
+        description: Model version that scored the day's purchases (the latest if it changed that day).
+      - name: purchase_count
+        description: Purchases that day.
+      - name: scored_count
+        description: Purchases with a fraud score.
+      - name: unscored_count
+        description: Purchases without a score. Above 0 means the scorer was down or slow.
+      - name: avg_score
+        description: Average fraud score. A sudden shift can mean the data changed (drift).
+      - name: model_alerts
+        description: Purchases at or above the model threshold.
+      - name: rule_alerts
+        description: Purchases the rules sent to review.
+      - name: fraud_count
+        description: Purchases labeled fraud.
+      - name: model_true_positives
+        description: Fraud purchases the model alerted on.
+      - name: rule_true_positives
+        description: Fraud purchases the rules sent to review.
+      - name: model_precision
+        description: model_true_positives / model_alerts.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
+      - name: model_recall
+        description: model_true_positives / fraud_count.
+        data_tests:
+          - value_between: {min_value: 0, max_value: 1}
+      - name: rule_precision
+        description: rule_true_positives / rule_alerts.
+      - name: rule_recall
+        description: rule_true_positives / fraud_count.

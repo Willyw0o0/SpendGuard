@@ -22,6 +22,10 @@ select
     reviewed_by,
     review_note,
     fraud_score,
+    model_version,
+    model_alert,
+    nullif(score_reasons, '') as score_reasons,
+    scored_at,
     created_at,
     updated_at,
     _loaded_at

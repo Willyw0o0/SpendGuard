@@ -249,11 +249,18 @@ def card_owner(conn: Connection, card_id: str) -> dict | None:
     ).fetchone()
 
 
-def insert_transaction(conn: Connection, txn: dict, review_reasons: list[str]) -> bool:
+NO_SCORE = {"fraud_score": None, "model_version": None, "model_alert": None,
+            "score_reasons": None, "scored_at": None}  # fmt: skip
+
+
+def insert_transaction(
+    conn: Connection, txn: dict, review_reasons: list[str], score: dict | None = None
+) -> bool:
     """Insert one transaction and its label. Return False if it already existed.
 
     ON CONFLICT DO NOTHING makes the write idempotent. The stream delivers
     "at least once", so the same event can arrive twice after a crash.
+    `score` holds the fraud model columns (see scoring.score_columns), or None.
     """
     status = "pending" if review_reasons else "none"
     row = conn.execute(
@@ -261,17 +268,25 @@ def insert_transaction(conn: Connection, txn: dict, review_reasons: list[str]) -
         INSERT INTO transactions (
             transaction_id, card_id, user_id, merchant_id, amount, currency, category, country,
             device, txn_type, original_transaction_id, occurred_at,
-            review_status, review_reasons, queued_at
+            review_status, review_reasons, queued_at,
+            fraud_score, model_version, model_alert, score_reasons, scored_at
         ) VALUES (
             %(transaction_id)s, %(card_id)s, %(user_id)s, %(merchant_id)s, %(amount)s, %(currency)s,
             %(category)s, %(country)s, %(device)s, %(txn_type)s, %(original_transaction_id)s,
             %(occurred_at)s, %(review_status)s, %(review_reasons)s,
-            CASE WHEN %(review_status)s = 'pending' THEN now() END
+            CASE WHEN %(review_status)s = 'pending' THEN now() END,
+            %(fraud_score)s, %(model_version)s, %(model_alert)s, %(score_reasons)s, %(scored_at)s
         )
         ON CONFLICT (transaction_id) DO NOTHING
         RETURNING transaction_id
         """,
-        {**txn, "review_status": status, "review_reasons": review_reasons},
+        {
+            **txn,
+            **NO_SCORE,
+            **(score or {}),
+            "review_status": status,
+            "review_reasons": review_reasons,
+        },
     ).fetchone()
     if row is None:
         return False

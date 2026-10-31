@@ -76,6 +76,16 @@ groups:
           summary: "Stream consumer stalled while the API is still publishing"
           description: The review queue goes stale. Check the consumer container logs.
 
+      - alert: ScorerFailing
+        # The consumer fails open: purchases still land, but without a fraud score.
+        expr: sum(increase(spendguard_scorer_calls_total{outcome="failed"}[10m])) > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | printf \"%.0f\" }} purchases written without a fraud score in 10 minutes"
+          description: The consumer could not reach the scorer. Check the scorer container and its /health.
+
   - name: spendguard-api
     rules:
       - alert: APIHighLatency

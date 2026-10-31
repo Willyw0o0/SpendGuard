@@ -10,6 +10,9 @@ repos:
         args: ["--allow-multiple-documents"]
       - id: check-added-large-files
         args: ["--maxkb=1024"]
+        # The trained model (about 1.5 MB) is committed on purpose so the scorer
+        # image builds without a training run. ml/tests caps it at 10 MB.
+        exclude: ^ml/models/fraud_model\.joblib$
       - id: detect-private-key
       - id: check-merge-conflict
 
