@@ -24,9 +24,12 @@ The data dictionary ([data_dictionary.md](data_dictionary.md)) labels every sens
 | `wh_analyst` | read | read | no | no |
 | `wh_pii_reader` (fraud investigators) | read | read | read | no |
 | `bi_reader` login (Superset, Excel report, Tableau extract) | read | read | no | no |
+| `assistant_reader` login (LLM assistant) | read | no | no | no |
 | pipeline user (`spendguard`) | owner | owner | owner | owner |
 
 `bi_reader` is a login that holds `wh_analyst`. It is read only (`default_transaction_read_only`) and every query stops after 60 seconds (`statement_timeout`), so a bad dashboard query cannot block the warehouse. dbt creates it when `BI_READER_PASSWORD` is set. `make check-bi` proves it cannot read `pii`.
+
+`assistant_reader` is the login the LLM assistant runs its SQL as. It reads `marts` only, is read only, stops queries after 5 seconds, and caps temp files at 100 MB. dbt creates it when `ASSISTANT_DB_PASSWORD` is set. `assistant/tests/test_db.py` proves it cannot write or read other schemas. See docs/design/024.
 
 On Snowflake the same macro also attaches a masking policy to `pii.pii_users.email`.
 

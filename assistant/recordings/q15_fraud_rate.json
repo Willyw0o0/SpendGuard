@@ -1,0 +1,46 @@
+{
+  "question": "What is the overall fraud rate?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q15_fraud_rate_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q15_fraud_rate_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) FILTER (WHERE is_fraud)::numeric / count(*) AS fraud_rate\nFROM marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "The overall fraud rate is 2.0% of all transactions.\n\n```sql\nSELECT count(*) FILTER (WHERE is_fraud)::numeric / count(*) AS fraud_rate\nFROM marts.fct_transactions\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

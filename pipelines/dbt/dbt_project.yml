@@ -38,6 +38,11 @@ models:
     marts:
       +schema: marts
       +materialized: table
+      # Write the yml descriptions into the database as comments. The LLM
+      # assistant's describe_table tool reads them, so it sees the same docs.
+      +persist_docs:
+        relation: true
+        columns: true
     reports:
       # dbt rewrites of the 10 legacy queries (pipelines/legacy_sql). Compared by pipelines/reconcile.
       +schema: reports

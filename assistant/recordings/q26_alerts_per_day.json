@@ -1,0 +1,46 @@
+{
+  "question": "How many model alerts were raised each day since launch?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q26_alerts_per_day_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q26_alerts_per_day_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT date_day, count(*) FILTER (WHERE model_alert) AS model_alerts\nFROM marts.fct_transactions WHERE date_day >= '2026-11-01' AND fraud_score IS NOT NULL\nGROUP BY date_day ORDER BY date_day"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Model alerts per day since launch: 2026-11-01: 9, 2026-11-02: 26, 2026-11-03: 17.\n\n```sql\nSELECT date_day, count(*) FILTER (WHERE model_alert) AS model_alerts\nFROM marts.fct_transactions WHERE date_day >= '2026-11-01' AND fraud_score IS NOT NULL\nGROUP BY date_day ORDER BY date_day\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

@@ -86,6 +86,16 @@ groups:
           summary: "{{ $value | printf \"%.0f\" }} purchases written without a fraud score in 10 minutes"
           description: The consumer could not reach the scorer. Check the scorer container and its /health.
 
+      - alert: AssistantFailing
+        # The assistant answered with an error, or could not reach the model API.
+        expr: sum(increase(spendguard_assistant_questions_total{outcome=~"error|model_unavailable"}[10m])) > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | printf \"%.0f\" }} assistant questions failed in 10 minutes"
+          description: Check the assistant container logs. model_unavailable means the API key, rate limit, or network.
+
   - name: spendguard-api
     rules:
       - alert: APIHighLatency

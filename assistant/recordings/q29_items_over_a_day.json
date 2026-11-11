@@ -1,0 +1,58 @@
+{
+  "question": "How many open review items have been waiting more than 24 hours?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q29_items_over_a_day_1",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q29_items_over_a_day_2",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.ph_review_queue_age"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q29_items_over_a_day_3",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT sum(open_items) AS over_24h FROM marts.ph_review_queue_age\nWHERE age_bucket IN ('1-3d', '3d+')"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "9 open review items have waited more than 24 hours.\n\n```sql\nSELECT sum(open_items) AS over_24h FROM marts.ph_review_queue_age\nWHERE age_bucket IN ('1-3d', '3d+')\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

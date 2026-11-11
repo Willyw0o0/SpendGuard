@@ -1,0 +1,8 @@
+anthropic==2.15.0
+sqlglot==30.35.0
+psycopg[binary,pool]==3.2.3
+flask==3.0.3
+gunicorn==23.0.0
+prometheus-client==0.21.0
+pyjwt==2.9.0
+PyYAML==6.0.2

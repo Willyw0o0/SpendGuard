@@ -29,6 +29,11 @@ scrape_configs:
     static_configs:
       - targets: ["scorer:8100"]
 
+  # LLM assistant: questions by outcome, tool calls, tokens, latency (Phase 7).
+  - job_name: assistant
+    static_configs:
+      - targets: ["assistant:8200"]
+
   - job_name: prometheus
     static_configs:
       - targets: ["localhost:9090"]

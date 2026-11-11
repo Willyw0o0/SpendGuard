@@ -1,0 +1,58 @@
+{
+  "question": "Which reason appears most often on model alerts?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q25_top_score_reason_1",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q25_top_score_reason_2",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q25_top_score_reason_3",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT trim(reason) AS reason, count(*) AS alerts\nFROM marts.fct_transactions\nCROSS JOIN LATERAL regexp_split_to_table(score_reasons, ',') AS reason\nWHERE model_alert\nGROUP BY trim(reason) ORDER BY alerts DESC LIMIT 1"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "The most common reason on model alerts is minutes_since_prev (35 alerts).\n\n```sql\nSELECT trim(reason) AS reason, count(*) AS alerts\nFROM marts.fct_transactions\nCROSS JOIN LATERAL regexp_split_to_table(score_reasons, ',') AS reason\nWHERE model_alert\nGROUP BY trim(reason) ORDER BY alerts DESC LIMIT 1\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

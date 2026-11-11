@@ -1,0 +1,46 @@
+{
+  "question": "How many fraud transactions happened in October 2026?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q19_october_fraud_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q19_october_fraud_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) AS fraud_txns FROM marts.fct_transactions\nWHERE is_fraud AND occurred_at >= '2026-10-01' AND occurred_at < '2026-11-01'"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "There were 483 fraud transactions in October 2026.\n\n```sql\nSELECT count(*) AS fraud_txns FROM marts.fct_transactions\nWHERE is_fraud AND occurred_at >= '2026-10-01' AND occurred_at < '2026-11-01'\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

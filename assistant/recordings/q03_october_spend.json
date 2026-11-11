@@ -1,0 +1,46 @@
+{
+  "question": "What was total purchase spend in October 2026?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q03_october_spend_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.mart_spend_by_category"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q03_october_spend_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT sum(gross_spend) AS october_purchase_spend\nFROM marts.mart_spend_by_category\nWHERE date_day >= '2026-10-01' AND date_day < '2026-11-01'"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Purchase spend in October 2026 was $3,109,218.29.\n\n```sql\nSELECT sum(gross_spend) AS october_purchase_spend\nFROM marts.mart_spend_by_category\nWHERE date_day >= '2026-10-01' AND date_day < '2026-11-01'\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

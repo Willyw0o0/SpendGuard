@@ -4,7 +4,7 @@
 # Add a profile for extras:     docker compose --profile tools up -d
 #
 # Profiles keep the default stack small. Later phases add services under these profiles:
-#   (no profile)  postgres, redpanda, migrate, api, consumer, scorer (core data path)
+#   (no profile)  postgres, redpanda, migrate, api, consumer, scorer, assistant (core)
 #   demo          generator (run on demand: docker compose run --rm generator ...)
 #   tools         redpanda-console for browsing topics
 #   pipelines     airflow webserver and scheduler (Phase 2)
@@ -69,6 +69,7 @@ x-airflow: &airflow
     LOADER_SAFETY_LAG_SECONDS: ${LOADER_SAFETY_LAG_SECONDS}
     PII_HASH_SALT: ${PII_HASH_SALT}
     BI_READER_PASSWORD: ${BI_READER_PASSWORD}
+    ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD}
   volumes:
     - ./pipelines/airflow/dags:/opt/airflow/dags:ro
     - ./pipelines/airflow/tests:/opt/airflow/tests:ro
@@ -213,6 +214,40 @@ services:
       timeout: 3s
       retries: 6
       start_period: 15s
+
+  # LLM assistant API (Phase 7). Answers questions with read only SQL on the
+  # warehouse marts. ASSISTANT_MODE=recorded replays saved responses (no key).
+  # It gets only the assistant_reader password, never the pipeline user's.
+  assistant:
+    build: ./assistant
+    image: spendguard-assistant:dev
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      WAREHOUSE_DB: ${WAREHOUSE_DB}
+      ASSISTANT_DB_PASSWORD: ${ASSISTANT_DB_PASSWORD}
+      ASSISTANT_MODE: ${ASSISTANT_MODE}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL}
+      ASSISTANT_EFFORT: ${ASSISTANT_EFFORT}
+      ASSISTANT_MAX_ROWS: ${ASSISTANT_MAX_ROWS}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+      LOG_FORMAT: ${LOG_FORMAT}
+      LOG_LEVEL: ${LOG_LEVEL}
+    volumes:
+      # Recordings change with `make assistant-scripts` or a live --record run.
+      - ./assistant/recordings:/app/recordings:ro
+    ports:
+      - "${ASSISTANT_PORT}:8200"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8200/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
 
   # On demand job: docker compose run --rm generator seed | stream --count 500
   generator:

@@ -1,0 +1,46 @@
+{
+  "question": "What share of cards are credit cards?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q13_credit_share_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.dim_cards"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q13_credit_share_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT 100.0 * count(*) FILTER (WHERE card_type = 'credit') / count(*) AS credit_pct\nFROM marts.dim_cards"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "64.1% of cards are credit cards.\n\n```sql\nSELECT 100.0 * count(*) FILTER (WHERE card_type = 'credit') / count(*) AS credit_pct\nFROM marts.dim_cards\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

@@ -5,6 +5,8 @@
     wh_analyst     read marts and reports. Masked PII only.
     wh_pii_reader  everything wh_analyst has, plus the pii schema.
     bi_reader      a LOGIN role with wh_analyst, for BI tools (when BI_READER_PASSWORD is set).
+    assistant_reader  a LOGIN role for the LLM assistant (when ASSISTANT_DB_PASSWORD is set).
+                   marts only, read only, 5 second statement timeout. See docs/design/024.
   raw, staging, and intermediate stay private to the pipeline user, because
   staging still holds unmasked names and emails.
 
@@ -50,6 +52,28 @@
       ALTER ROLE bi_reader SET default_transaction_read_only = on;
       GRANT wh_analyst TO bi_reader;
       {% endif %}
+      {% set assistant_password = env_var('ASSISTANT_DB_PASSWORD', '') %}
+      {% if assistant_password %}
+      -- assistant_reader: the login the LLM assistant's run_query tool uses.
+      -- The database enforces the limits, so a bad query from the model cannot
+      -- change data, read PII, or run for long, whatever the Python code does.
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'assistant_reader') THEN
+          CREATE ROLE assistant_reader LOGIN;
+        END IF;
+      END $$;
+      ALTER ROLE assistant_reader WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+        CONNECTION LIMIT 10 PASSWORD '{{ assistant_password | replace("'", "''") }}';
+      ALTER ROLE assistant_reader SET default_transaction_read_only = on;
+      ALTER ROLE assistant_reader SET statement_timeout = '5s';
+      ALTER ROLE assistant_reader SET idle_in_transaction_session_timeout = '10s';
+      ALTER ROLE assistant_reader SET temp_file_limit = '100MB';
+      ALTER ROLE assistant_reader SET search_path = marts;
+      -- marts only: no reports (legacy rewrites), no pii, no raw or staging.
+      GRANT USAGE ON SCHEMA marts TO assistant_reader;
+      GRANT SELECT ON ALL TABLES IN SCHEMA marts TO assistant_reader;
+      {% endif %}
     {% endset %}
     {% do run_query(sql) %}
   {% elif target.type == 'snowflake' %}
@@ -67,6 +91,11 @@
         CASE WHEN IS_ROLE_IN_SESSION('WH_PII_READER') THEN val
              ELSE REGEXP_REPLACE(val, '^(.).*@', '\\1****@') END;
       ALTER TABLE PII.PII_USERS MODIFY COLUMN EMAIL SET MASKING POLICY PII.EMAIL_MASK FORCE;
+      -- The assistant's role. Create its user once by hand with
+      -- DEFAULT_ROLE = ASSISTANT_READER and STATEMENT_TIMEOUT_IN_SECONDS = 5.
+      CREATE ROLE IF NOT EXISTS ASSISTANT_READER;
+      GRANT USAGE ON SCHEMA MARTS TO ROLE ASSISTANT_READER;
+      GRANT SELECT ON ALL TABLES IN SCHEMA MARTS TO ROLE ASSISTANT_READER;
     {% endset %}
     {% do run_query(sql) %}
   {% endif %}

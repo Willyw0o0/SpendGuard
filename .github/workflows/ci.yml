@@ -86,6 +86,8 @@ jobs:
         # Training is seeded, so the same data gives the same numbers. The
         # merchant embeddings (make merchants) need PyTorch and are not run here.
         run: make train && python -m pytest ml/tests -q
+      - name: Assistant eval in recorded mode (no API key; fails under 80%)
+        run: make assistant-eval
       - name: Reconcile legacy queries with dbt rewrites
         run: make reconcile
       - name: Data dictionary is complete and committed

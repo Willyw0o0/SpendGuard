@@ -1,0 +1,46 @@
+{
+  "question": "What share of fraud transactions did the review rules flag?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q20_rule_recall_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q20_rule_recall_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT avg(is_rule_flagged::int) AS share_flagged\nFROM marts.fct_transactions WHERE is_fraud"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "The review rules flagged 60.7% of fraud transactions.\n\n```sql\nSELECT avg(is_rule_flagged::int) AS share_flagged\nFROM marts.fct_transactions WHERE is_fraud\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

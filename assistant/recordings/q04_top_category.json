@@ -1,0 +1,46 @@
+{
+  "question": "Which spend category has the highest total purchase spend?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q04_top_category_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q04_top_category_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT category, sum(amount) AS purchase_spend\nFROM marts.fct_transactions\nWHERE txn_type = 'purchase'\nGROUP BY category\nORDER BY purchase_spend DESC\nLIMIT 1"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "travel has the highest purchase spend, $2,321,776.61.\n\n```sql\nSELECT category, sum(amount) AS purchase_spend\nFROM marts.fct_transactions\nWHERE txn_type = 'purchase'\nGROUP BY category\nORDER BY purchase_spend DESC\nLIMIT 1\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

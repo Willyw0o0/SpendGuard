@@ -1,0 +1,46 @@
+{
+  "question": "Which day had the most transactions, and how many?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q08_busiest_day_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q08_busiest_day_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT date_day, count(*) AS transactions\nFROM marts.fct_transactions GROUP BY date_day\nORDER BY transactions DESC LIMIT 1"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "The busiest day was 2026-10-06 with 834 transactions.\n\n```sql\nSELECT date_day, count(*) AS transactions\nFROM marts.fct_transactions GROUP BY date_day\nORDER BY transactions DESC LIMIT 1\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "question": "Among categories that are not high risk, which one has the highest fraud rate?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q16_low_risk_fraud_rate_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q16_low_risk_fraud_rate_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT category, avg(is_fraud::int) AS fraud_rate\nFROM marts.fct_transactions\nWHERE NOT is_high_risk_category\nGROUP BY category ORDER BY fraud_rate DESC LIMIT 1"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Among categories that are not high risk, online_retail has the highest fraud rate at 4.8%.\n\n```sql\nSELECT category, avg(is_fraud::int) AS fraud_rate\nFROM marts.fct_transactions\nWHERE NOT is_high_risk_category\nGROUP BY category ORDER BY fraud_rate DESC LIMIT 1\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

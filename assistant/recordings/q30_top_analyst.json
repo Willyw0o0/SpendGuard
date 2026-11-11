@@ -1,0 +1,46 @@
+{
+  "question": "Which analyst has reviewed the most transactions?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q30_top_analyst_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q30_top_analyst_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT reviewed_by, count(*) AS reviews FROM marts.fct_transactions\nWHERE reviewed_by IS NOT NULL GROUP BY reviewed_by ORDER BY reviews DESC LIMIT 1"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "sim_analyst_2 has reviewed the most transactions (1,106).\n\n```sql\nSELECT reviewed_by, count(*) AS reviews FROM marts.fct_transactions\nWHERE reviewed_by IS NOT NULL GROUP BY reviewed_by ORDER BY reviews DESC LIMIT 1\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}
