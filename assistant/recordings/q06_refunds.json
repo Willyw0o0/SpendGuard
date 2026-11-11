@@ -1,0 +1,46 @@
+{
+  "question": "How many refunds were there and what was their total amount?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q06_refunds_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q06_refunds_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) AS refunds, sum(amount) AS refund_amount\nFROM marts.fct_transactions WHERE txn_type = 'refund'"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "There were 670 refunds totaling $64,905.36.\n\n```sql\nSELECT count(*) AS refunds, sum(amount) AS refund_amount\nFROM marts.fct_transactions WHERE txn_type = 'refund'\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

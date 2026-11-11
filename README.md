@@ -15,7 +15,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | 4 | Telemetry: Go metrics exporter, Prometheus, Grafana, alerts, JSON logs | Done |
 | 5 | Dashboards and reports: Superset, weekly Excel report, Tableau guide, program health SQL | Done |
 | 6 | Machine learning: fraud classifier, isolation forest, merchant embeddings, scorer API, model card | Done |
-| 7 | LLM assistant | Planned |
+| 7 | LLM assistant: Claude tool use for read only SQL, database guards, 37 question eval, recorded mode | Done |
 | 8 | Web portal | Planned |
 | 9 | Infrastructure and CI/CD | Planned |
 | 10 | Process analysis and polish | Planned |
@@ -35,6 +35,7 @@ flowchart LR
     airflow --> dbt[dbt] --> wh
     wh --> superset[Superset]
     wh --> assistant[LLM assistant]
+    assistant <-. tool use .-> claude[Claude API]
     wh --> ml[ML training]
     app --> collector[Go collector]
     wh --> collector
@@ -67,6 +68,8 @@ Telemetry: `make up-telemetry`, then open Grafana at http://localhost:3000 (pipe
 
 Fraud model: `make train` retrains from the warehouse. Results are in the [model card](ml/MODEL_CARD.md) and the [evaluation report](ml/reports/evaluation.md). The scorer runs on port 8100 ([services/scorer/README.md](services/scorer/README.md)). Merchant categories from text: [report](ml/reports/merchant_categories.md).
 
+LLM assistant: `make ask Q="What is the overall fraud rate?"` or `make assistant-eval`. It runs without an API key in recorded mode. See [assistant/README.md](assistant/README.md), the [eval report](assistant/reports/eval_report.md), and [AI_USAGE.md](AI_USAGE.md) for how AI was used to build this project.
+
 Data quality: the latest [reconciliation report](docs/reports/reconciliation_report.md), the [data dictionary](docs/data_dictionary.md), and the [governance doc](docs/governance.md) (PII, roles, retention).
 
 ## Repo layout
@@ -86,7 +89,7 @@ spendguard/
   pipelines/aws/        Lambda, Step Functions, Glue               (Phase 2)
   pipelines/            legacy_sql, reconcile                      (Phase 3)
   ml/                   features, training, evaluation, model card (Phase 6)
-  assistant/            natural language to SQL agent              (Phase 7)
+  assistant/            natural language to SQL agent and eval     (Phase 7)
   web/                  React and TypeScript portal                (Phase 8)
   dashboards/           Superset, Grafana, Tableau notes, Excel    (Phases 4, 5)
   infra/terraform/      AWS resources                              (Phase 9)

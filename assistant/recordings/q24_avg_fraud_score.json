@@ -1,0 +1,46 @@
+{
+  "question": "What is the average fraud score of scored purchases that turned out to be fraud?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q24_avg_fraud_score_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q24_avg_fraud_score_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT avg(fraud_score) AS avg_score FROM marts.fct_transactions\nWHERE is_fraud AND fraud_score IS NOT NULL"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Scored purchases that were fraud have an average score of 0.863.\n\n```sql\nSELECT avg(fraud_score) AS avg_score FROM marts.fct_transactions\nWHERE is_fraud AND fraud_score IS NOT NULL\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

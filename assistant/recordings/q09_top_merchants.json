@@ -1,0 +1,66 @@
+{
+  "question": "What are the top 5 merchant brands by purchase spend?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q09_top_merchants_1",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q09_top_merchants_2",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q09_top_merchants_3",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.dim_merchants"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q09_top_merchants_4",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT m.merchant_name, sum(t.amount) AS purchase_spend\nFROM marts.fct_transactions AS t\nJOIN marts.dim_merchants AS m ON m.merchant_id = t.merchant_id\nWHERE t.txn_type = 'purchase'\nGROUP BY m.merchant_name\nORDER BY purchase_spend DESC\nLIMIT 5"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Top 5 brands by purchase spend: Train Lines ($745,862.61), Byte Shop ($719,360.61), Grand Hotel ($717,436.50), Skyway Airlines ($541,051.90), Gadget World ($453,253.83).\n\n```sql\nSELECT m.merchant_name, sum(t.amount) AS purchase_spend\nFROM marts.fct_transactions AS t\nJOIN marts.dim_merchants AS m ON m.merchant_id = t.merchant_id\nWHERE t.txn_type = 'purchase'\nGROUP BY m.merchant_name\nORDER BY purchase_spend DESC\nLIMIT 5\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

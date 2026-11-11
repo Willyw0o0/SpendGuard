@@ -1,0 +1,46 @@
+{
+  "question": "What is the average purchase amount on each device, highest first?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q07_avg_by_device_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q07_avg_by_device_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT device, round(avg(amount), 2) AS avg_purchase\nFROM marts.fct_transactions WHERE txn_type = 'purchase'\nGROUP BY device ORDER BY avg_purchase DESC"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Average purchase by device: android_app $136.91, ios_app $130.38, web_desktop $129.26, pos_terminal $125.75, web_mobile $122.63.\n\n```sql\nSELECT device, round(avg(amount), 2) AS avg_purchase\nFROM marts.fct_transactions WHERE txn_type = 'purchase'\nGROUP BY device ORDER BY avg_purchase DESC\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

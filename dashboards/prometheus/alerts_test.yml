@@ -146,6 +146,26 @@ tests:
               summary: "20 purchases written without a fraud score in 10 minutes"
               description: The consumer could not reach the scorer. Check the scorer container and its /health.
 
+  # Assistant failing: one failed question a minute from minute 5.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_assistant_questions_total{job="assistant",outcome="model_unavailable"}'
+        values: "0 0 0 0 0 1 2 3 4 5 6 7 8 9 10 11"
+      - series: 'spendguard_assistant_questions_total{job="assistant",outcome="answered"}'
+        values: "0+3x15"
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: AssistantFailing
+        exp_alerts: []
+      - eval_time: 14m
+        alertname: AssistantFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "10 assistant questions failed in 10 minutes"
+              description: Check the assistant container logs. model_unavailable means the API key, rate limit, or network.
+
   # Consumer stalled: last message at t=0, API keeps publishing.
   # Same consumer silence with no API traffic is fine (nothing to consume).
   - interval: 1m

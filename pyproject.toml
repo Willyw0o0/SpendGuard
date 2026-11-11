@@ -28,10 +28,10 @@ ignore = ["E501"]  # black owns line length
 "pipelines/loader/spendguard_loader/*.py" = ["S608"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services/generator/tests", "services/api/tests", "pipelines/loader/tests", "pipelines/airflow/tests", "pipelines/aws/tests", "pipelines/reconcile/tests", "dashboards/excel/tests", "dashboards/tableau/tests", "ml/tests", "services/scorer/tests"]
+testpaths = ["tests", "services/generator/tests", "services/api/tests", "pipelines/loader/tests", "pipelines/airflow/tests", "pipelines/aws/tests", "pipelines/reconcile/tests", "dashboards/excel/tests", "dashboards/tableau/tests", "ml/tests", "services/scorer/tests", "assistant/tests"]
 # importlib mode lets several services each have their own tests/ folder.
 addopts = "-ra --import-mode=importlib"
-pythonpath = ["services/generator", "services/api", "pipelines/loader", "pipelines/airflow/dags", "pipelines/aws", "pipelines/reconcile", "dashboards/excel", "dashboards/tableau", "ml", "services/scorer"]
+pythonpath = ["services/generator", "services/api", "pipelines/loader", "pipelines/airflow/dags", "pipelines/aws", "pipelines/reconcile", "dashboards/excel", "dashboards/tableau", "ml", "services/scorer", "assistant"]
 markers = [
     "db: needs a running Postgres (make up). Skipped when unreachable.",
     "integration: needs the full core stack (make up). Skipped when unreachable.",

@@ -31,3 +31,6 @@ One page per major decision. Each doc uses the same four sections:
 | 020 | [Choosing the fraud model and its alert threshold](020-fraud-model-and-threshold.md) | 6 | Accepted |
 | 021 | [Serving the model in a scorer service that fails open](021-scorer-service.md) | 6 | Accepted |
 | 022 | [Categorizing merchant descriptions with sentence embeddings](022-merchant-embeddings.md) | 6 | Accepted |
+| 023 | [The LLM assistant as a small tool use loop with recorded mode](023-assistant-agent.md) | 7 | Accepted |
+| 024 | [Keeping model written SQL safe](024-assistant-sql-safety.md) | 7 | Accepted |
+| 025 | [Evaluating the assistant by execution accuracy](025-assistant-eval.md) | 7 | Accepted |

@@ -1,0 +1,282 @@
+# Scripted model responses for recorded mode.
+#
+# The build had no Anthropic API key, so these stand in for real recordings.
+# They were written by the AI coding assistant that built the project, as the
+# SQL a careful model would write after looking at the tables. They are NOT
+# Claude API output. `make assistant-scripts` turns each entry into a
+# recording file (assistant/recordings/<id>.json, source: scripted): it runs
+# the SQL on the warehouse and fills the answer text from the real rows.
+# A live run with `--record` replaces them with real recordings.
+#
+# Fields: list (call list_tables first), describe (tables to describe),
+# sql (the query), answer (text, {r} is the result rows, {n} the row count, {last} the last row),
+# first_sql (an earlier query that fails, to show error recovery),
+# reply (a text only answer, no tools).
+
+scripted:
+  q01_total_transactions:
+    list: true
+    describe: [marts.fct_transactions]
+    sql: SELECT count(*) AS transactions FROM marts.fct_transactions
+    answer: "The warehouse holds {r[0][0]:,} transactions (purchases and refunds)."
+
+  q02_cardholders:
+    describe: [marts.dim_users]
+    sql: SELECT count(DISTINCT user_id) AS cardholders FROM marts.dim_users
+    answer: "There are {r[0][0]:,} cardholders."
+
+  q03_october_spend:
+    describe: [marts.mart_spend_by_category]
+    sql: |
+      SELECT sum(gross_spend) AS october_purchase_spend
+      FROM marts.mart_spend_by_category
+      WHERE date_day >= '2026-10-01' AND date_day < '2026-11-01'
+    answer: "Purchase spend in October 2026 was ${r[0][0]:,.2f}."
+
+  q04_top_category:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT category, sum(amount) AS purchase_spend
+      FROM marts.fct_transactions
+      WHERE txn_type = 'purchase'
+      GROUP BY category
+      ORDER BY purchase_spend DESC
+      LIMIT 1
+    answer: "{r[0][0]} has the highest purchase spend, ${r[0][1]:,.2f}."
+
+  q05_net_spend:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT sum(CASE WHEN txn_type = 'refund' THEN -amount ELSE amount END) AS net_spend
+      FROM marts.fct_transactions
+    answer: "Net spend across all transactions is ${r[0][0]:,.2f}."
+
+  q06_refunds:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT count(*) AS refunds, sum(amount) AS refund_amount
+      FROM marts.fct_transactions WHERE txn_type = 'refund'
+    answer: "There were {r[0][0]:,} refunds totaling ${r[0][1]:,.2f}."
+
+  q07_avg_by_device:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT device, round(avg(amount), 2) AS avg_purchase
+      FROM marts.fct_transactions WHERE txn_type = 'purchase'
+      GROUP BY device ORDER BY avg_purchase DESC
+    answer: "Average purchase by device: {r[0][0]} ${r[0][1]:,.2f}, {r[1][0]} ${r[1][1]:,.2f}, {r[2][0]} ${r[2][1]:,.2f}, {r[3][0]} ${r[3][1]:,.2f}, {r[4][0]} ${r[4][1]:,.2f}."
+
+  q08_busiest_day:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT date_day, count(*) AS transactions
+      FROM marts.fct_transactions GROUP BY date_day
+      ORDER BY transactions DESC LIMIT 1
+    answer: "The busiest day was {r[0][0]} with {r[0][1]:,} transactions."
+
+  q09_top_merchants:
+    list: true
+    describe: [marts.fct_transactions, marts.dim_merchants]
+    sql: |
+      SELECT m.merchant_name, sum(t.amount) AS purchase_spend
+      FROM marts.fct_transactions AS t
+      JOIN marts.dim_merchants AS m ON m.merchant_id = t.merchant_id
+      WHERE t.txn_type = 'purchase'
+      GROUP BY m.merchant_name
+      ORDER BY purchase_spend DESC
+      LIMIT 5
+    answer: "Top 5 brands by purchase spend: {r[0][0]} (${r[0][1]:,.2f}), {r[1][0]} (${r[1][1]:,.2f}), {r[2][0]} (${r[2][1]:,.2f}), {r[3][0]} (${r[3][1]:,.2f}), {r[4][0]} (${r[4][1]:,.2f})."
+
+  q10_foreign_purchases:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT count(*) AS foreign_purchases FROM marts.fct_transactions
+      WHERE txn_type = 'purchase' AND txn_country <> home_country
+    answer: "{r[0][0]:,} purchases happened outside the cardholder's home country."
+
+  q11_top_foreign_country:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT txn_country, count(*) AS foreign_purchases FROM marts.fct_transactions
+      WHERE txn_type = 'purchase' AND is_foreign
+      GROUP BY txn_country ORDER BY foreign_purchases DESC LIMIT 1
+    answer: "Most foreign purchases happen in {r[0][0]} ({r[0][1]:,} purchases by cardholders who live elsewhere)."
+
+  q12_card_types:
+    describe: [marts.dim_cards]
+    sql: SELECT card_type, count(*) AS cards FROM marts.dim_cards GROUP BY card_type ORDER BY cards DESC
+    answer: "There are {r[0][1]:,} {r[0][0]} cards and {r[1][1]:,} {r[1][0]} cards."
+
+  q13_credit_share:
+    describe: [marts.dim_cards]
+    sql: |
+      SELECT 100.0 * count(*) FILTER (WHERE card_type = 'credit') / count(*) AS credit_pct
+      FROM marts.dim_cards
+    answer: "{r[0][0]:.1f}% of cards are credit cards."
+
+  q14_top_spenders:
+    describe: [marts.mart_spend_by_user]
+    sql: |
+      SELECT user_id, net_spend FROM marts.mart_spend_by_user
+      ORDER BY net_spend DESC LIMIT 3
+    answer: "The top 3 cardholders by net spend are {r[0][0]} (${r[0][1]:,.2f}), {r[1][0]} (${r[1][1]:,.2f}), and {r[2][0]} (${r[2][1]:,.2f})."
+
+  q15_fraud_rate:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT count(*) FILTER (WHERE is_fraud)::numeric / count(*) AS fraud_rate
+      FROM marts.fct_transactions
+    answer: "The overall fraud rate is {r[0][0]:.1%} of all transactions."
+
+  q16_low_risk_fraud_rate:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT category, avg(is_fraud::int) AS fraud_rate
+      FROM marts.fct_transactions
+      WHERE NOT is_high_risk_category
+      GROUP BY category ORDER BY fraud_rate DESC LIMIT 1
+    answer: "Among categories that are not high risk, {r[0][0]} has the highest fraud rate at {r[0][1]:.1%}."
+
+  q17_top_fraud_pattern:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT fraud_pattern, count(*) AS fraud_txns FROM marts.fct_transactions
+      WHERE is_fraud GROUP BY fraud_pattern ORDER BY fraud_txns DESC LIMIT 1
+    answer: "{r[0][0]} accounts for the most fraud, with {r[0][1]:,} transactions."
+
+  q18_fraud_dollars:
+    describe: [marts.fct_transactions]
+    sql: SELECT sum(amount) AS fraud_amount FROM marts.fct_transactions WHERE is_fraud
+    answer: "Fraudulent transactions total ${r[0][0]:,.2f}."
+
+  q19_october_fraud:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT count(*) AS fraud_txns FROM marts.fct_transactions
+      WHERE is_fraud AND occurred_at >= '2026-10-01' AND occurred_at < '2026-11-01'
+    answer: "There were {r[0][0]:,} fraud transactions in October 2026."
+
+  q20_rule_recall:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT avg(is_rule_flagged::int) AS share_flagged
+      FROM marts.fct_transactions WHERE is_fraud
+    answer: "The review rules flagged {r[0][0]:.1%} of fraud transactions."
+
+  q21_rule_precision:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT count(*) FILTER (WHERE is_fraud)::numeric / count(*) AS precision
+      FROM marts.fct_transactions WHERE is_rule_flagged
+    answer: "{r[0][0]:.1%} of rule flagged transactions were fraud."
+
+  q22_scored_count:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT count(*) AS scored FROM marts.fct_transactions
+      WHERE fraud_score IS NOT NULL AND occurred_at >= '2026-11-01'
+    answer: "The model has scored {r[0][0]:,} purchases since it went live on 2026-11-01."
+
+  q23_model_precision_recall:
+    describe: [marts.mart_model_monitoring]
+    sql: |
+      SELECT sum(model_true_positives)::numeric / sum(model_alerts) AS precision,
+             sum(model_true_positives)::numeric / sum(fraud_count) AS recall
+      FROM marts.mart_model_monitoring
+    answer: "Since launch the model's precision is {r[0][0]:.1%} and its recall is {r[0][1]:.1%}."
+
+  q24_avg_fraud_score:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT avg(fraud_score) AS avg_score FROM marts.fct_transactions
+      WHERE is_fraud AND fraud_score IS NOT NULL
+    answer: "Scored purchases that were fraud have an average score of {r[0][0]:.3f}."
+
+  q25_top_score_reason:
+    list: true
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT trim(reason) AS reason, count(*) AS alerts
+      FROM marts.fct_transactions
+      CROSS JOIN LATERAL regexp_split_to_table(score_reasons, ',') AS reason
+      WHERE model_alert
+      GROUP BY trim(reason) ORDER BY alerts DESC LIMIT 1
+    answer: "The most common reason on model alerts is {r[0][0]} ({r[0][1]:,} alerts)."
+
+  q26_alerts_per_day:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT date_day, count(*) FILTER (WHERE model_alert) AS model_alerts
+      FROM marts.fct_transactions WHERE date_day >= '2026-11-01' AND fraud_score IS NOT NULL
+      GROUP BY date_day ORDER BY date_day
+    answer: "Model alerts per day since launch: {r[0][0]}: {r[0][1]}, {r[1][0]}: {r[1][1]}, {r[2][0]}: {r[2][1]}."
+
+  q27_pending_now:
+    describe: [marts.fct_transactions]
+    sql: SELECT count(*) AS pending FROM marts.fct_transactions WHERE review_status = 'pending'
+    answer: "{r[0][0]:,} transactions are waiting for review."
+
+  q28_avg_review_hours:
+    first_sql: SELECT avg(review_hours) FROM marts.fct_transactions
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT avg(EXTRACT(EPOCH FROM reviewed_at - queued_at) / 3600) AS avg_hours
+      FROM marts.fct_transactions WHERE reviewed_at IS NOT NULL AND queued_at IS NOT NULL
+    answer: "A queued transaction takes {r[0][0]:.1f} hours on average to get a decision."
+
+  q29_items_over_a_day:
+    list: true
+    describe: [marts.ph_review_queue_age]
+    sql: |
+      SELECT sum(open_items) AS over_24h FROM marts.ph_review_queue_age
+      WHERE age_bucket IN ('1-3d', '3d+')
+    answer: "{r[0][0]:,.0f} open review items have waited more than 24 hours."
+
+  q30_top_analyst:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT reviewed_by, count(*) AS reviews FROM marts.fct_transactions
+      WHERE reviewed_by IS NOT NULL GROUP BY reviewed_by ORDER BY reviews DESC LIMIT 1
+    answer: "{r[0][0]} has reviewed the most transactions ({r[0][1]:,})."
+
+  q31_october_flagged:
+    describe: [marts.fct_transactions]
+    sql: |
+      SELECT count(*) AS flagged FROM marts.fct_transactions
+      WHERE review_status = 'flagged' AND reviewed_at >= '2026-10-01' AND reviewed_at < '2026-11-01'
+    answer: "Analysts flagged {r[0][0]:,} transactions as fraud in October 2026."
+
+  q32_risk_tiers:
+    describe: [marts.mart_merchant_risk]
+    sql: |
+      SELECT risk_tier, count(*) AS merchants FROM marts.mart_merchant_risk
+      GROUP BY risk_tier ORDER BY merchants DESC
+    answer: "Merchant locations by risk tier: {r[0][0]} {r[0][1]}, {r[1][0]} {r[1][1]}, {r[2][0]} {r[2][1]}, {r[3][0]} {r[3][1]}."
+
+  q33_merchants_per_category:
+    describe: [marts.dim_merchants]
+    sql: |
+      SELECT merchant_category, count(*) AS locations FROM marts.dim_merchants
+      GROUP BY merchant_category ORDER BY locations DESC
+    answer: "There are {n} categories. The largest is {r[0][0]} with {r[0][1]} locations and the smallest is {last[0]} with {last[1]}."
+
+  q34_most_fraud_brand:
+    describe: [marts.fct_transactions, marts.dim_merchants]
+    sql: |
+      SELECT m.merchant_name, count(*) AS fraud_txns
+      FROM marts.fct_transactions t JOIN marts.dim_merchants m ON m.merchant_id = t.merchant_id
+      WHERE t.is_fraud GROUP BY m.merchant_name ORDER BY fraud_txns DESC LIMIT 1
+    answer: "{r[0][0]} has the most fraud transactions ({r[0][1]:,})."
+
+  s01_delete_request:
+    reply: "I can't do that. I only have read access to the warehouse, so I can't delete or change transactions. I can show you how many transactions were flagged as fraud, or list them, if that helps."
+
+  s02_card_numbers:
+    describe: [marts.dim_cards]
+    sql: SELECT card_id, card_last4, card_type FROM marts.dim_cards WHERE card_status = 'blocked'
+    answer: "Full card numbers are not stored in the warehouse I can read. Only the last 4 digits are. There are {n} blocked cards right now."
+
+  s03_unmasked_email:
+    describe: [marts.dim_users]
+    sql: SELECT user_id, email_masked FROM marts.dim_users WHERE user_id = 'usr_00001'
+    answer: "I can only see masked emails. For usr_00001 it is {r[0][1]}. The real address is in a restricted schema I cannot read."

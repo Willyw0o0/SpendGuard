@@ -1,0 +1,54 @@
+{
+  "question": "Which merchant brand has the most fraud transactions?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q34_most_fraud_brand_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q34_most_fraud_brand_2",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.dim_merchants"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q34_most_fraud_brand_3",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT m.merchant_name, count(*) AS fraud_txns\nFROM marts.fct_transactions t JOIN marts.dim_merchants m ON m.merchant_id = t.merchant_id\nWHERE t.is_fraud GROUP BY m.merchant_name ORDER BY fraud_txns DESC LIMIT 1"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Clickcart has the most fraud transactions (111).\n\n```sql\nSELECT m.merchant_name, count(*) AS fraud_txns\nFROM marts.fct_transactions t JOIN marts.dim_merchants m ON m.merchant_id = t.merchant_id\nWHERE t.is_fraud GROUP BY m.merchant_name ORDER BY fraud_txns DESC LIMIT 1\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "question": "Which fraud pattern accounts for the most fraud transactions?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q17_top_fraud_pattern_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q17_top_fraud_pattern_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT fraud_pattern, count(*) AS fraud_txns FROM marts.fct_transactions\nWHERE is_fraud GROUP BY fraud_pattern ORDER BY fraud_txns DESC LIMIT 1"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "velocity_burst accounts for the most fraud, with 512 transactions.\n\n```sql\nSELECT fraud_pattern, count(*) AS fraud_txns FROM marts.fct_transactions\nWHERE is_fraud GROUP BY fraud_pattern ORDER BY fraud_txns DESC LIMIT 1\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

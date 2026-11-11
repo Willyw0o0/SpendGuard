@@ -1,0 +1,46 @@
+{
+  "question": "Of the transactions the review rules flagged, what share were actually fraud?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q21_rule_precision_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q21_rule_precision_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) FILTER (WHERE is_fraud)::numeric / count(*) AS precision\nFROM marts.fct_transactions WHERE is_rule_flagged"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "27.2% of rule flagged transactions were fraud.\n\n```sql\nSELECT count(*) FILTER (WHERE is_fraud)::numeric / count(*) AS precision\nFROM marts.fct_transactions WHERE is_rule_flagged\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

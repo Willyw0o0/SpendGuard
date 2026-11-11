@@ -1,0 +1,46 @@
+{
+  "question": "Which 3 cardholders have the highest net spend?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q14_top_spenders_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.mart_spend_by_user"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q14_top_spenders_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT user_id, net_spend FROM marts.mart_spend_by_user\nORDER BY net_spend DESC LIMIT 3"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "The top 3 cardholders by net spend are usr_00075 ($48,077.48), usr_00216 ($40,755.34), and usr_00427 ($39,857.63).\n\n```sql\nSELECT user_id, net_spend FROM marts.mart_spend_by_user\nORDER BY net_spend DESC LIMIT 3\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

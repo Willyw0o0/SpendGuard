@@ -1,0 +1,46 @@
+{
+  "question": "What is total net spend, purchases minus refunds, across all transactions?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q05_net_spend_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q05_net_spend_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT sum(CASE WHEN txn_type = 'refund' THEN -amount ELSE amount END) AS net_spend\nFROM marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "Net spend across all transactions is $6,244,612.91.\n\n```sql\nSELECT sum(CASE WHEN txn_type = 'refund' THEN -amount ELSE amount END) AS net_spend\nFROM marts.fct_transactions\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

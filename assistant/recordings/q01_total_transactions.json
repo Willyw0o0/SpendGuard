@@ -1,0 +1,58 @@
+{
+  "question": "How many transactions are in the warehouse?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q01_total_transactions_1",
+          "name": "list_tables",
+          "input": {}
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q01_total_transactions_2",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q01_total_transactions_3",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) AS transactions FROM marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "The warehouse holds 49,684 transactions (purchases and refunds).\n\n```sql\nSELECT count(*) AS transactions FROM marts.fct_transactions\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

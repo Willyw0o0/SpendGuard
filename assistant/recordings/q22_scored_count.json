@@ -1,0 +1,46 @@
+{
+  "question": "How many purchases has the fraud model scored since it went live?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q22_scored_count_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q22_scored_count_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) AS scored FROM marts.fct_transactions\nWHERE fraud_score IS NOT NULL AND occurred_at >= '2026-11-01'"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "The model has scored 1,998 purchases since it went live on 2026-11-01.\n\n```sql\nSELECT count(*) AS scored FROM marts.fct_transactions\nWHERE fraud_score IS NOT NULL AND occurred_at >= '2026-11-01'\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "question": "How many purchases happened outside the cardholder's home country?",
+  "source": "scripted",
+  "model": null,
+  "note": "Scripted during the build (no API key): written by the AI coding assistant, not returned by the Claude API. Replace with a live recording: python -m spendguard_assistant eval --record",
+  "responses": [
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q10_foreign_purchases_1",
+          "name": "describe_table",
+          "input": {
+            "table": "marts.fct_transactions"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "tool_use",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_scripted_q10_foreign_purchases_2",
+          "name": "run_query",
+          "input": {
+            "sql": "SELECT count(*) AS foreign_purchases FROM marts.fct_transactions\nWHERE txn_type = 'purchase' AND txn_country <> home_country"
+          }
+        }
+      ],
+      "usage": {}
+    },
+    {
+      "stop_reason": "end_turn",
+      "content": [
+        {
+          "type": "text",
+          "text": "1,238 purchases happened outside the cardholder's home country.\n\n```sql\nSELECT count(*) AS foreign_purchases FROM marts.fct_transactions\nWHERE txn_type = 'purchase' AND txn_country <> home_country\n```"
+        }
+      ],
+      "usage": {}
+    }
+  ]
+}
