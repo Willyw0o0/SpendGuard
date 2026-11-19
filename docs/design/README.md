@@ -34,3 +34,4 @@ One page per major decision. Each doc uses the same four sections:
 | 023 | [The LLM assistant as a small tool use loop with recorded mode](023-assistant-agent.md) | 7 | Accepted |
 | 024 | [Keeping model written SQL safe](024-assistant-sql-safety.md) | 7 | Accepted |
 | 025 | [Evaluating the assistant by execution accuracy](025-assistant-eval.md) | 7 | Accepted |
+| 026 | [The analyst portal: Vite, one origin, and GraphQL for the queue](026-web-portal.md) | 8 | Accepted |

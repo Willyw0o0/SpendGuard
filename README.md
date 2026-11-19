@@ -16,11 +16,11 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | 5 | Dashboards and reports: Superset, weekly Excel report, Tableau guide, program health SQL | Done |
 | 6 | Machine learning: fraud classifier, isolation forest, merchant embeddings, scorer API, model card | Done |
 | 7 | LLM assistant: Claude tool use for read only SQL, database guards, 37 question eval, recorded mode | Done |
-| 8 | Web portal | Planned |
+| 8 | Web portal: React and TypeScript, review queue on GraphQL, score details, assistant chat | Done |
 | 9 | Infrastructure and CI/CD | Planned |
 | 10 | Process analysis and polish | Planned |
 
-## Architecture (target)
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -43,8 +43,9 @@ flowchart LR
     api -. metrics .-> prom
     consumer -. metrics .-> prom
     scorer -. metrics .-> prom
-    web[React portal] --> api
-    web --> assistant
+    web[React portal<br/>nginx] -- /api --> api
+    web -- /assistant-api --> assistant
+    api -. score details .-> scorer
 ```
 
 ## Quick start
@@ -60,7 +61,7 @@ make test                # run every test (needs the stack for db and integratio
 make help                # list every command
 ```
 
-After `make up`, the API is at http://localhost:8000. GraphiQL (a GraphQL editor) is at http://localhost:8000/graphql. Log in with the admin or analyst account from `.env`. See [services/api/README.md](services/api/README.md) for endpoints.
+After `make up`, the portal is at http://localhost:8090 and the API is at http://localhost:8000. GraphiQL (a GraphQL editor) is at http://localhost:8000/graphql. Log in with the admin or analyst account from `.env`. See [services/api/README.md](services/api/README.md) for endpoints.
 
 Run the scheduled pipelines with `make up-pipelines`, then open Airflow at http://localhost:8081. Warehouse details and the Snowflake switch are in [pipelines/dbt/README.md](pipelines/dbt/README.md).
 
@@ -69,6 +70,8 @@ Telemetry: `make up-telemetry`, then open Grafana at http://localhost:3000 (pipe
 Fraud model: `make train` retrains from the warehouse. Results are in the [model card](ml/MODEL_CARD.md) and the [evaluation report](ml/reports/evaluation.md). The scorer runs on port 8100 ([services/scorer/README.md](services/scorer/README.md)). Merchant categories from text: [report](ml/reports/merchant_categories.md).
 
 LLM assistant: `make ask Q="What is the overall fraud rate?"` or `make assistant-eval`. It runs without an API key in recorded mode. See [assistant/README.md](assistant/README.md), the [eval report](assistant/reports/eval_report.md), and [AI_USAGE.md](AI_USAGE.md) for how AI was used to build this project.
+
+Web portal: after `make demo`, open http://localhost:8090 and log in with the analyst account from `.env`. Pages: transaction explorer, fraud review queue (GraphQL), model score details, and the assistant chat. See [web/README.md](web/README.md).
 
 Data quality: the latest [reconciliation report](docs/reports/reconciliation_report.md), the [data dictionary](docs/data_dictionary.md), and the [governance doc](docs/governance.md) (PII, roles, retention).
 

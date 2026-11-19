@@ -1,9 +1,5 @@
 """Tests for the consumer's scorer client. No scorer needed: failures must fail open."""
 
-import json
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
-
 import pytest
 from spendguard_api import scoring
 
@@ -14,35 +10,6 @@ def calls(outcome: str) -> float:
     from prometheus_client import REGISTRY
 
     return REGISTRY.get_sample_value("spendguard_scorer_calls_total", {"outcome": outcome}) or 0.0
-
-
-@pytest.fixture
-def scorer_server():
-    """A tiny local HTTP server that answers like the scorer and records requests."""
-    seen = []
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self):  # noqa: N802 (http.server naming)
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            seen.append((self.path, body, self.headers.get("X-Request-ID")))
-            answer = {"transaction_id": body["transaction_id"], "score": 0.8123, "is_alert": True,
-                      "threshold": 0.43, "model_version": "test-v1",
-                      "reasons": [{"feature": "card_txns_10m"}, {"feature": "is_foreign"}]}  # fmt: skip
-            data = json.dumps(answer).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-
-        def log_message(self, *args):
-            pass
-
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{server.server_port}", seen
-    server.shutdown()
 
 
 def test_purchase_is_scored(monkeypatch, scorer_server):
@@ -95,3 +62,18 @@ def test_non_http_url_is_refused(monkeypatch):
     monkeypatch.setenv("SCORER_URL", "file:///etc/passwd")
     with pytest.raises(ValueError):
         scoring.score_event(VALID_TXN)
+
+
+def test_explain_does_not_count_as_a_consumer_call(monkeypatch, scorer_server):
+    url, seen = scorer_server
+    monkeypatch.setenv("SCORER_URL", url)
+    before = calls("scored")
+    result = scoring.explain({**VALID_TXN, "transaction_id": "t-2", "txn_type": "purchase"})
+    assert result["threshold"] == 0.43 and seen
+    assert calls("scored") == before
+
+
+def test_explain_returns_none_when_down_or_refund(monkeypatch):
+    monkeypatch.setenv("SCORER_URL", "http://127.0.0.1:9")
+    assert scoring.explain({**VALID_TXN, "transaction_id": "t-3", "txn_type": "purchase"}) is None
+    assert scoring.explain({**VALID_TXN, "transaction_id": "t-4", "txn_type": "refund"}) is None

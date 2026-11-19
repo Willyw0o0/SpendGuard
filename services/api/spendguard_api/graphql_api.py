@@ -100,6 +100,10 @@ class Transaction:
     reviewed_by: str | None
     review_note: str | None
     fraud_score: Decimal | None
+    model_version: str | None
+    model_alert: bool | None
+    score_reasons: list[str] | None
+    scored_at: dt.datetime | None
 
     @strawberry.field
     def merchant(self) -> Merchant | None:
@@ -148,10 +152,12 @@ class TransactionFilterInput:
     country: str | None = None
     txn_type: str | None = None
     review_status: str | None = None
+    model_alert: bool | None = None
     min_amount: Decimal | None = None
     max_amount: Decimal | None = None
     start: dt.datetime | None = None
     end: dt.datetime | None = None
+    sort: str | None = None  # newest (default), oldest, or score
 
 
 @strawberry.type

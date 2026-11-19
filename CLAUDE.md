@@ -34,6 +34,9 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make ask Q="..."` | Ask the LLM assistant one question (`MODE=live` to call the API) |
 | `make assistant-eval` | Run the 37 question eval, write `assistant/reports` (fails under 80%) |
 | `make assistant-scripts` | Rebuild scripted recordings from `assistant/eval/scripted.yaml` |
+| `make web-test` | Typecheck the portal and run its Jest tests (needs Node 22 and `make web-install`) |
+| `make web-dev` | Portal with hot reload at http://localhost:5173 |
+| `make check-web` | Assert the portal container serves the app and proxies API, GraphQL, and assistant |
 | `make merchants` | Merchant description embeddings report (needs `ml/requirements-nlp.txt`) |
 | `make up-pipelines` | Core stack plus Airflow (UI on port 8081) |
 | `make pipeline` | Run loader and dbt build once, in the Airflow image |
@@ -96,6 +99,9 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - The assistant runs SQL only as `assistant_reader` (marts, read only, 5 second timeout). Never give it the pipeline user. New assistant tools need a test in `assistant/tests`.
 - Assistant recordings marked `scripted` are AI written, not API output. Never present their pass rate as model accuracy. A live `--record` run replaces them.
 - Log notable AI help, fixes, and rejected ideas in `AI_USAGE.md`.
+- The portal (`web/`) only calls `/api` and `/assistant-api` on its own origin. nginx and the Vite proxy forward them. Never hard code `localhost:8000` in the app or add CORS to the API.
+- Portal API calls go through `src/api/client.ts`. Every page needs a test in `web/tests` that checks what it shows and the request it sends.
+- Pin npm packages exactly (`--save-exact`) and commit `package-lock.json`. CI fails on high npm audit findings.
 - The consumer fails open: if the scorer is down, transactions are stored without a score.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.

@@ -12,6 +12,7 @@ from __future__ import annotations
 from flask import Blueprint, current_app, g, jsonify, request
 
 from . import repository as repo
+from . import scoring
 from .auth import ANY_ROLE, check_login, create_token, require_role
 from .errors import ApiError
 from .events import PublishError
@@ -220,6 +221,38 @@ def get_transaction(transaction_id):
     with db().connection() as conn:
         txn = repo.get_transaction(conn, str(transaction_id))
     return txn if txn else not_found("Transaction", str(transaction_id))
+
+
+@bp.get("/transactions/<uuid:transaction_id>/score")
+@require_role(*ANY_ROLE)
+def transaction_score(transaction_id):
+    """The stored fraud score, plus each reason's value, typical value, and impact.
+
+    The stored row keeps only the reason names. For the details the API asks
+    the scorer to recompute the score (same model, same history up to the
+    purchase time). If the scorer is down, the stored values are returned alone.
+    """
+    with db().connection() as conn:
+        txn = repo.get_transaction(conn, str(transaction_id))
+    if not txn:
+        return not_found("Transaction", str(transaction_id))
+    out = {
+        "transaction_id": str(txn["transaction_id"]),
+        "fraud_score": txn["fraud_score"],
+        "model_version": txn["model_version"],
+        "model_alert": txn["model_alert"],
+        "scored_at": txn["scored_at"],
+        "threshold": None,
+        "reasons": [{"feature": f} for f in txn["score_reasons"] or []],
+        "details_from": "stored",
+    }
+    if txn["fraud_score"] is None:
+        return out
+    live = scoring.explain(txn, request_id=g.get("request_id"))
+    # Only use the recomputed reasons if the scorer still runs the same model.
+    if live and live.get("model_version") == txn["model_version"]:
+        out.update(threshold=live["threshold"], reasons=live["reasons"], details_from="scorer")
+    return out
 
 
 @bp.post("/transactions")
