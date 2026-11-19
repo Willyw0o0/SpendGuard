@@ -184,10 +184,12 @@ class TransactionFilter(Page):
     country: CountryCode | None = None
     txn_type: Literal["purchase", "refund"] | None = None
     review_status: Literal["none", "pending", "approved", "flagged"] | None = None
+    model_alert: bool | None = None
     min_amount: Decimal | None = Field(default=None, ge=0)
     max_amount: Decimal | None = Field(default=None, ge=0)
     start: datetime | None = None
     end: datetime | None = None
+    sort: Literal["newest", "oldest", "score"] = "newest"
 
     @model_validator(mode="after")
     def check_ranges(self) -> TransactionFilter:

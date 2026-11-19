@@ -303,3 +303,67 @@ def test_graphql_validation_errors_surface(seeded):
     )
     body = resp.get_json()
     assert body["errors"] and "limit" in body["errors"][0]["message"]
+
+
+# ---------- fraud scores (Phase 8 portal) ----------
+
+
+def store_scored(conn, score: float, alert: bool, **kw) -> dict:
+    event = {
+        "currency": "USD",
+        "txn_type": "purchase",
+        "original_transaction_id": None,
+        **txn(**kw),
+    }
+    columns = {"fraud_score": score, "model_version": "test-v1", "model_alert": alert,
+               "score_reasons": ["card_txns_10m"], "scored_at": None}  # fmt: skip
+    repo.insert_transaction(conn, event, review_reasons(event, "US"), columns)
+    conn.commit()
+    return event
+
+
+def test_sort_by_score_and_filter_alerts(seeded, conn):
+    low = store_scored(conn, 0.1, False, occurred_at="2026-11-02T10:00:00+00:00")
+    high = store_scored(conn, 0.95, True, occurred_at="2026-11-02T09:00:00+00:00")
+    ids = {low["transaction_id"], high["transaction_id"]}
+    resp = seeded.get("/transactions?sort=score&limit=500", headers=auth("analyst"))
+    order = [t["transaction_id"] for t in resp.get_json()["items"] if t["transaction_id"] in ids]
+    assert order == [high["transaction_id"], low["transaction_id"]]
+    alerts = seeded.get(
+        "/transactions?model_alert=true&limit=500", headers=auth("analyst")
+    ).get_json()
+    assert all(t["model_alert"] for t in alerts["items"])
+    assert high["transaction_id"] in {t["transaction_id"] for t in alerts["items"]}
+    assert seeded.get("/transactions?sort=random", headers=auth("analyst")).status_code == 400
+
+
+def test_score_details(seeded, conn, monkeypatch):
+    monkeypatch.setenv("SCORER_URL", "http://127.0.0.1:9")  # scorer down
+    event = store_scored(conn, 0.8123, True)
+    body = seeded.get(
+        f"/transactions/{event['transaction_id']}/score", headers=auth("analyst")
+    ).get_json()
+    assert body["fraud_score"] == "0.8123" and body["model_alert"] is True  # Decimal as text
+    assert body["details_from"] == "stored"
+    assert body["reasons"] == [{"feature": "card_txns_10m"}]
+
+    unscored = txn()
+    store(conn, unscored)
+    conn.commit()
+    body = seeded.get(
+        f"/transactions/{unscored['transaction_id']}/score", headers=auth("analyst")
+    ).get_json()
+    assert body["fraud_score"] is None and body["reasons"] == []
+    missing = seeded.get(f"/transactions/{uuid.uuid4()}/score", headers=auth("analyst"))
+    assert missing.status_code == 404
+
+
+def test_score_details_from_the_scorer(seeded, conn, monkeypatch, scorer_server):
+    url, _ = scorer_server
+    monkeypatch.setenv("SCORER_URL", url)
+    event = store_scored(conn, 0.8123, True)
+    body = seeded.get(
+        f"/transactions/{event['transaction_id']}/score", headers=auth("analyst")
+    ).get_json()
+    assert body["details_from"] == "scorer" and body["threshold"] == 0.43
+    assert [r["feature"] for r in body["reasons"]] == ["card_txns_10m", "is_foreign"]

@@ -9,8 +9,11 @@ Tests that need a service skip with a clear reason when it is not reachable.
 
 from __future__ import annotations
 
+import json
 import os
+import threading
 import uuid
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import psycopg
@@ -129,3 +132,32 @@ def client(db_app):
 def conn(db_settings):
     with psycopg.connect(db_settings.dsn, row_factory=psycopg.rows.dict_row) as c:
         yield c
+
+
+@pytest.fixture
+def scorer_server():
+    """A tiny local HTTP server that answers like the scorer and records requests."""
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802 (http.server naming)
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            seen.append((self.path, body, self.headers.get("X-Request-ID")))
+            answer = {"transaction_id": body["transaction_id"], "score": 0.8123, "is_alert": True,
+                      "threshold": 0.43, "model_version": "test-v1",
+                      "reasons": [{"feature": "card_txns_10m"}, {"feature": "is_foreign"}]}  # fmt: skip
+            data = json.dumps(answer).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}", seen
+    server.shutdown()

@@ -19,7 +19,8 @@ CARD_COLUMNS = "card_id, user_id, right(card_number, 4) AS card_last4, card_type
 TXN_COLUMNS = """
     transaction_id, card_id, user_id, merchant_id, amount, currency, category, country,
     device, txn_type, original_transaction_id, occurred_at, review_status, review_reasons,
-    queued_at, reviewed_at, reviewed_by, review_note, fraud_score, created_at, updated_at
+    queued_at, reviewed_at, reviewed_by, review_note, fraud_score, model_version, model_alert,
+    score_reasons, scored_at, created_at, updated_at
 """
 
 
@@ -189,6 +190,15 @@ def transaction_exists(conn: Connection, transaction_id: str) -> bool:
     return row is not None
 
 
+# Fixed ORDER BY clauses, picked by name, so no user text reaches the SQL.
+# "score" puts the riskiest first (unscored last); "oldest" is first in, first out.
+TXN_SORTS = {
+    "newest": "occurred_at DESC, transaction_id",
+    "oldest": "occurred_at, transaction_id",
+    "score": "fraud_score DESC NULLS LAST, occurred_at, transaction_id",
+}
+
+
 def list_transactions(conn: Connection, f: TransactionFilter) -> dict:
     # Each filter adds one condition. Equality filters share a loop.
     where: list[sql.Composable] = []
@@ -201,6 +211,7 @@ def list_transactions(conn: Connection, f: TransactionFilter) -> dict:
         "country",
         "txn_type",
         "review_status",
+        "model_alert",
     ]:
         value = getattr(f, col)
         if value is not None:
@@ -219,7 +230,7 @@ def list_transactions(conn: Connection, f: TransactionFilter) -> dict:
             params[name] = value
     return _page(
         conn, f"SELECT {TXN_COLUMNS} FROM transactions", where, params,
-        "occurred_at DESC, transaction_id", f.limit, f.offset,
+        TXN_SORTS[f.sort], f.limit, f.offset,
     )  # fmt: skip
 
 

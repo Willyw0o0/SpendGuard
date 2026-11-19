@@ -4,7 +4,7 @@
 # Add a profile for extras:     docker compose --profile tools up -d
 #
 # Profiles keep the default stack small. Later phases add services under these profiles:
-#   (no profile)  postgres, redpanda, migrate, api, consumer, scorer, assistant (core)
+#   (no profile)  postgres, redpanda, migrate, api, consumer, scorer, assistant, web (core)
 #   demo          generator (run on demand: docker compose run --rm generator ...)
 #   tools         redpanda-console for browsing topics
 #   pipelines     airflow webserver and scheduler (Phase 2)
@@ -161,6 +161,9 @@ services:
       <<: *app-env
       # Gunicorn workers share metrics through files here (see gunicorn.conf.py).
       PROMETHEUS_MULTIPROC_DIR: /tmp/prometheus-metrics
+      # Score details (GET /transactions/{id}/score) ask the scorer for reasons.
+      SCORER_URL: http://scorer:8100
+      SCORER_TIMEOUT_SECONDS: ${SCORER_TIMEOUT_SECONDS}
     ports:
       - "${API_PORT}:8000"
     depends_on:
@@ -248,6 +251,24 @@ services:
       timeout: 3s
       retries: 6
       start_period: 10s
+
+  # Analyst portal (Phase 8): nginx serves the React build and forwards
+  # /api to the API and /assistant to the assistant, so the browser uses one origin.
+  web:
+    build: ./web
+    image: spendguard-web:dev
+    ports:
+      - "${WEB_PORT}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+      assistant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
 
   # On demand job: docker compose run --rm generator seed | stream --count 500
   generator:

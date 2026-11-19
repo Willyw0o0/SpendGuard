@@ -29,11 +29,12 @@ Flask service with REST, GraphQL, JWT auth, and the stream consumer.
 | POST, PATCH | `/cards`, `/cards/{id}` | admin | PATCH sets status active or blocked |
 | GET | `/merchants`, `/merchants/{id}` | any | |
 | POST | `/merchants` | admin | |
-| GET | `/transactions` | any | Filters: card_id, user_id, merchant_id, category, country, txn_type, review_status, min_amount, max_amount, start, end, limit, offset |
-| GET | `/transactions/{id}` | any | |
+| GET | `/transactions` | any | Filters: card_id, user_id, merchant_id, category, country, txn_type, review_status, model_alert, min_amount, max_amount, start, end, limit, offset. `sort`: newest (default), oldest, score |
+| GET | `/transactions/{id}` | any | Includes fraud_score, model_version, model_alert, score_reasons, scored_at |
+| GET | `/transactions/{id}/score` | any | Score, alert, threshold, and reasons with value, typical value, and impact. Asks the scorer; falls back to stored reason names (`details_from`) |
 | POST | `/transactions` | admin | 202 Accepted, published to the stream |
 | POST | `/transactions/{id}/review` | any | `{"decision": "approve" or "flag", "note": "..."}` |
-| POST | `/graphql` | any | Queries: transactions, transaction, users, user, cards, merchants. Mutation: reviewTransaction |
+| POST | `/graphql` | any | Queries: transactions (filter also takes modelAlert and sort), transaction, users, user, cards, merchants. Mutation: reviewTransaction. The portal review queue uses this |
 
 ## Try it
 

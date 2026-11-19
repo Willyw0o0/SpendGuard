@@ -8,7 +8,7 @@ DEMO_COUNT ?= 2000
 LIVE_START := 2026-11-01
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo history pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check train merchants assistant-eval assistant-scripts ask
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo history pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check train merchants assistant-eval assistant-scripts ask web-install web-test web-build web-dev check-web
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -142,6 +142,21 @@ assistant-scripts: ## Rebuild the scripted recordings from assistant/eval/script
 ask: ## Ask the assistant one question: make ask Q="How many cardholders do we have?" [MODE=live]
 	@set -a; . ./.env; set +a; cd assistant && \
 		ASSISTANT_MODE=$(or $(MODE),$$ASSISTANT_MODE) $(PYTHON) -m spendguard_assistant ask "$(Q)"
+
+web-install: ## Install the portal's exact npm versions from web/package-lock.json (needs Node 22)
+	cd web && npm ci --no-audit --no-fund
+
+web-test: ## Typecheck the portal and run its Jest and React Testing Library tests
+	cd web && npm run typecheck && npm test -- --ci
+
+web-build: ## Build the portal into web/dist (the Docker image does this too)
+	cd web && npm run build
+
+web-dev: ## Run the portal with hot reload at http://localhost:5173 (needs make up for the API)
+	cd web && npm run dev
+
+check-web: ## Assert the portal container serves the app and proxies /api, /graphql, and /assistant
+	@set -a; . ./.env; set +a; $(PYTHON) scripts/check_web.py
 
 compose-check: env ## Validate docker-compose.yml with every profile
 	$(COMPOSE) --profile full config --quiet && echo "docker-compose.yml is valid"
