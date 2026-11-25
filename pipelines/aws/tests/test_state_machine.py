@@ -58,3 +58,11 @@ def test_extracts_run_in_parallel(definition):
 def test_placeholders_are_the_terraform_variables(definition):
     found = set(re.findall(r"\$\{(\w+)\}", ASL.read_text()))
     assert found == {"extract_function_arn", "glue_job_name", "bucket", "alert_topic_arn"}
+
+
+def test_no_other_template_syntax(definition):
+    """templatefile treats every ${ and %{ as template code, even in a Comment.
+    A stray "${...}" once broke the Terraform plan, so only the four names may appear."""
+    text = ASL.read_text()
+    assert text.count("${") == len(re.findall(r"\$\{(\w+)\}", text))
+    assert "%{" not in text

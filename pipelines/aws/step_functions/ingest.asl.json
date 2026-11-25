@@ -1,5 +1,5 @@
 {
-  "Comment": "SpendGuard serverless ingest: extract every table to S3 in parallel, then dedupe with Glue. ${...} values are filled in by Terraform (Phase 9).",
+  "Comment": "SpendGuard serverless ingest: extract every table to S3 in parallel, then dedupe with Glue. Terraform templatefile fills in the four placeholders (infra/terraform/modules/ingest).",
   "StartAt": "ExtractTables",
   "States": {
     "ExtractTables": {

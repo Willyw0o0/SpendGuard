@@ -17,7 +17,7 @@ All data is synthetic. The whole stack runs locally with Docker Compose and cost
 | 6 | Machine learning: fraud classifier, isolation forest, merchant embeddings, scorer API, model card | Done |
 | 7 | LLM assistant: Claude tool use for read only SQL, database guards, 37 question eval, recorded mode | Done |
 | 8 | Web portal: React and TypeScript, review queue on GraphQL, score details, assistant chat | Done |
-| 9 | Infrastructure and CI/CD | Planned |
+| 9 | Infrastructure and CI/CD: Terraform for AWS (S3, Lambda, Step Functions, Glue, SQS, KMS), mocked tests, checkov, gated deploys | Done |
 | 10 | Process analysis and polish | Planned |
 
 ## Architecture
@@ -72,6 +72,8 @@ Fraud model: `make train` retrains from the warehouse. Results are in the [model
 LLM assistant: `make ask Q="What is the overall fraud rate?"` or `make assistant-eval`. It runs without an API key in recorded mode. See [assistant/README.md](assistant/README.md), the [eval report](assistant/reports/eval_report.md), and [AI_USAGE.md](AI_USAGE.md) for how AI was used to build this project.
 
 Web portal: after `make demo`, open http://localhost:8090 and log in with the analyst account from `.env`. Pages: transaction explorer, fraud review queue (GraphQL), model score details, and the assistant chat. See [web/README.md](web/README.md).
+
+Infrastructure: `make tf-check` runs Terraform fmt, validate, and tests with a mocked AWS provider. Nothing is deployed. Steps to deploy, costs, and the dev and prod differences are in [infra/terraform/README.md](infra/terraform/README.md). CI and gated deploys: [.github/workflows](.github/workflows).
 
 Data quality: the latest [reconciliation report](docs/reports/reconciliation_report.md), the [data dictionary](docs/data_dictionary.md), and the [governance doc](docs/governance.md) (PII, roles, retention).
 

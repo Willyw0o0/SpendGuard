@@ -8,7 +8,7 @@ DEMO_COUNT ?= 2000
 LIVE_START := 2026-11-01
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo history pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check train merchants assistant-eval assistant-scripts ask web-install web-test web-build web-dev check-web
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo history pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check train merchants assistant-eval assistant-scripts ask web-install web-test web-build web-dev check-web lambda-zip tf-check tf-scan tf-plan
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -157,6 +157,32 @@ web-dev: ## Run the portal with hot reload at http://localhost:5173 (needs make 
 
 check-web: ## Assert the portal container serves the app and proxies /api, /graphql, and /assistant
 	@set -a; . ./.env; set +a; $(PYTHON) scripts/check_web.py
+
+lambda-zip: ## Build the extract Lambda package build/extract.zip (psycopg for Lambda's Linux)
+	bash scripts/build_lambda.sh
+
+TF = terraform -chdir=infra/terraform
+TF_BOOT = terraform -chdir=infra/terraform/bootstrap
+
+tf-check: ## terraform fmt, validate, and tests with mocked AWS (no account, nothing created)
+	terraform fmt -check -recursive infra/terraform
+	$(TF) init -backend=false -input=false -no-color > /dev/null
+	$(TF) validate -no-color
+	$(TF) test -no-color -filter=tests/modules.tftest.hcl
+	$(TF) test -no-color -filter=tests/environments.tftest.hcl -var-file=envs/dev.tfvars
+	$(TF) test -no-color -filter=tests/environments.tftest.hcl -var-file=envs/prod.tfvars
+	$(TF_BOOT) init -backend=false -input=false -no-color > /dev/null
+	$(TF_BOOT) validate -no-color
+	$(TF_BOOT) test -no-color
+
+tf-scan: ## checkov security scan of the Terraform (pip install -r infra/terraform/requirements-scan.txt)
+	cd infra/terraform && checkov --config-file .checkov.yaml
+
+tf-plan: lambda-zip ## Plan against real AWS: make tf-plan ENV=dev TF_STATE_BUCKET=... (needs AWS credentials, never applies)
+	@test -n "$(ENV)" || (echo "Set ENV=dev or ENV=prod" && exit 1)
+	@test -n "$(TF_STATE_BUCKET)" || (echo "Set TF_STATE_BUCKET (output of the bootstrap)" && exit 1)
+	$(TF) init -input=false -reconfigure -backend-config=envs/$(ENV).backend.hcl -backend-config="bucket=$(TF_STATE_BUCKET)"
+	$(TF) plan -input=false -var-file=envs/$(ENV).tfvars -out=$(ENV).tfplan
 
 compose-check: env ## Validate docker-compose.yml with every profile
 	$(COMPOSE) --profile full config --quiet && echo "docker-compose.yml is valid"

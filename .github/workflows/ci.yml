@@ -2,7 +2,8 @@
 # Jobs: lint, unit tests, and a compose job that starts the stack and runs
 # database and end to end tests. Go tests and Prometheus alert rule tests run
 # in their own jobs. The web job typechecks, tests, and builds the React portal.
-# Phase 9 adds Terraform.
+# The terraform job checks infra/terraform without an AWS account, and the
+# images job builds every Docker image. Deploys live in deploy.yml.
 name: ci
 
 on:
@@ -75,6 +76,38 @@ jobs:
       - name: Jest and React Testing Library
         run: npm test -- --ci
       - run: npm run build
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: fmt, validate, and terraform test with mocked AWS (no credentials, nothing created)
+        run: make tf-check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Security scan (checkov)
+        run: pip install -r infra/terraform/requirements-scan.txt && make tf-scan
+      - name: Build the Lambda package and import it on Python 3.12
+        run: |
+          make lambda-zip
+          cd build/lambda && python -c "import psycopg, lambda_extract.handler; print(psycopg.pq.__impl__)"
+
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each service with its own Dockerfile (docker-compose.yml names).
+        service: [migrate, scorer, assistant, web, generator, collector, airflow-init, superset-init]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.service }} image
+        run: cp .env.example .env && docker compose --profile full build ${{ matrix.service }}
 
   alerts:
     runs-on: ubuntu-latest

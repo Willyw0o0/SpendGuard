@@ -53,6 +53,10 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make superset-build` | Rebuild the Superset dashboard from code and rewrite its export |
 | `make excel-report` | Write `docs/reports/weekly_summary.xlsx` |
 | `make tableau-extract` | Write the executive dashboard CSVs to `dashboards/tableau/extract` |
+| `make tf-check` | terraform fmt, validate, and `terraform test` with mocked AWS (needs Terraform 1.17) |
+| `make tf-scan` | checkov security scan of `infra/terraform` |
+| `make lambda-zip` | Build the extract Lambda package `build/extract.zip` |
+| `make tf-plan ENV=dev TF_STATE_BUCKET=...` | Plan against real AWS (owner only, needs credentials, never applies) |
 | `make compose-check` | Validate docker-compose.yml |
 | `pre-commit run --all-files` | Run every git hook by hand |
 
@@ -102,6 +106,10 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - The portal (`web/`) only calls `/api` and `/assistant-api` on its own origin. nginx and the Vite proxy forward them. Never hard code `localhost:8000` in the app or add CORS to the API.
 - Portal API calls go through `src/api/client.ts`. Every page needs a test in `web/tests` that checks what it shows and the request it sends.
 - Pin npm packages exactly (`--save-exact`) and commit `package-lock.json`. CI fails on high npm audit findings.
+- Never run `terraform apply` against AWS. Deploys go through `.github/workflows/deploy.yml` with approval. `terraform test` here uses a mocked provider and creates nothing.
+- Terraform: dev and prod differ only in `infra/terraform/envs/*.tfvars`. A new setting needs a variable, a value in both files, and a test in `infra/terraform/tests`.
+- IAM policies are `jsonencode` in Terraform, one role per service, no wildcard actions (tested). A new `checkov:skip` needs a reason on the same line and a row in docs/design/028.
+- `pipelines/aws/step_functions/ingest.asl.json` is a Terraform template: never write `${` or `%{` in it except the four placeholders.
 - The consumer fails open: if the scorer is down, transactions are stored without a score.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.

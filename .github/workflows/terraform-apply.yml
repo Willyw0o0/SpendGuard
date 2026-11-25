@@ -1,0 +1,64 @@
+# Reusable job: plan and apply infra/terraform for one environment.
+# Called by deploy.yml for dev, then prod.
+#
+# "environment:" makes the job wait for the reviewers set on that GitHub
+# environment, and puts the environment name in the OIDC token, which is
+# what the AWS deploy role checks (see infra/terraform/bootstrap).
+name: terraform-apply
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        type: string
+        required: true
+      ref:
+        type: string
+        required: true
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write # lets the job ask GitHub for an OIDC token
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      ENV: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Check the AWS settings exist for this environment
+        env:
+          ROLE: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          BUCKET: ${{ vars.TF_STATE_BUCKET }}
+        run: |
+          if [ -z "$ROLE" ] || [ -z "$BUCKET" ]; then
+            echo "::error::Set AWS_DEPLOY_ROLE_ARN (environment variable) and TF_STATE_BUCKET (repository variable). See infra/terraform/README.md."
+            exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          name: lambda-package
+          path: build
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+          terraform_wrapper: false
+      - name: terraform init
+        run: terraform init -input=false -backend-config="envs/$ENV.backend.hcl" -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+      - name: terraform plan
+        run: |
+          terraform plan -input=false -no-color -var-file="envs/$ENV.tfvars" \
+            -var="lambda_zip_path=$GITHUB_WORKSPACE/build/extract.zip" -out="$ENV.tfplan" | tee plan.txt
+          { echo "### Terraform plan for $ENV"; echo '```'; tail -n 60 plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: terraform apply (the saved plan, nothing else)
+        run: terraform apply -input=false -no-color "$ENV.tfplan"

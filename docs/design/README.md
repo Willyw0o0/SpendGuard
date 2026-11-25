@@ -35,3 +35,6 @@ One page per major decision. Each doc uses the same four sections:
 | 024 | [Keeping model written SQL safe](024-assistant-sql-safety.md) | 7 | Accepted |
 | 025 | [Evaluating the assistant by execution accuracy](025-assistant-eval.md) | 7 | Accepted |
 | 026 | [The analyst portal: Vite, one origin, and GraphQL for the queue](026-web-portal.md) | 8 | Accepted |
+| 027 | [Terraform layout, environments, and testing without an account](027-terraform-layout.md) | 9 | Accepted |
+| 028 | [Cloud security: one KMS key, narrow roles, and written exceptions](028-cloud-security.md) | 9 | Accepted |
+| 029 | [Deploy pipeline: OIDC, one plan per approval, dev before prod](029-deploy-pipeline.md) | 9 | Accepted |

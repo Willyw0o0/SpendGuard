@@ -45,3 +45,7 @@ data/
 .DS_Store
 .idea/
 .vscode/
+# Lambda deployment package (make lambda-zip)
+/build/
+# Terraform plan files can hold secrets in plain text
+*.tfplan
