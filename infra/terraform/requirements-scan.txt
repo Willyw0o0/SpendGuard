@@ -1,0 +1,3 @@
+# Terraform security scan (make tf-scan). Kept apart from requirements-dev.txt
+# because checkov pins many packages of its own. Install in its own venv.
+checkov==3.2.334

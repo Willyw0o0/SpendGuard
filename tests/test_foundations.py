@@ -204,9 +204,9 @@ def test_no_em_dashes_in_docs():
 
 def test_json_logging_module_copies_are_identical():
     """Each Python image has its own copy of jsonlog.py. They must not drift."""
-    copies = sorted(
-        [*ROOT.glob("*/*/spendguard_*/jsonlog.py"), *ROOT.glob("*/spendguard_*/jsonlog.py")]
-    )
+    found = [*ROOT.glob("*/*/spendguard_*/jsonlog.py"), *ROOT.glob("*/spendguard_*/jsonlog.py")]
+    # build/ holds packaged copies (make lambda-zip), not source.
+    copies = sorted(p for p in found if p.relative_to(ROOT).parts[0] != "build")
     assert len(copies) == 6, copies
     first = copies[0].read_text()
     for path in copies[1:]:

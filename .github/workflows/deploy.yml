@@ -1,0 +1,86 @@
+# Deploy: package, then dev, then prod. Every deploy job waits for a person.
+#
+# Runs after CI passes on main, or by hand (Actions tab, "Run workflow").
+#   package      build the Lambda zip once; push the service images to GHCR
+#   deploy-dev   GitHub environment "dev":  approval, terraform plan, apply that plan
+#   deploy-prod  GitHub environment "prod": approval, plan, apply (only after dev succeeded)
+#
+# The approvals are GitHub environment protection rules (required reviewers),
+# set once in the repository settings. See infra/terraform/README.md.
+# AWS access uses OIDC: GitHub gives each job a short lived token that the
+# deploy role for that environment trusts. No AWS keys are stored anywhere.
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time. A new one waits instead of cancelling a running apply.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  package:
+    # After CI, only when CI passed. By hand, always.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push images to GitHub Container Registry
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The exact commit CI tested.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the Lambda package
+        run: make lambda-zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lambda-package
+          path: build/extract.zip
+          retention-days: 7
+      - name: Log in to GitHub Container Registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Build and push service images tagged with the commit
+        env:
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          cp .env.example .env
+          owner="${GITHUB_REPOSITORY_OWNER,,}"   # registry names must be lower case
+          for svc in api scorer assistant web generator collector; do
+            build_service="$svc"
+            [ "$svc" = "api" ] && build_service=migrate   # the api image is built by the migrate service
+            docker compose --profile full build "$build_service"
+            docker tag "spendguard-$svc:dev" "ghcr.io/$owner/spendguard-$svc:$SHA"
+            docker push "ghcr.io/$owner/spendguard-$svc:$SHA"
+          done
+
+  deploy-dev:
+    needs: package
+    uses: ./.github/workflows/terraform-apply.yml
+    with:
+      environment: dev
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+    permissions:
+      contents: read
+      id-token: write
+
+  deploy-prod:
+    needs: deploy-dev
+    uses: ./.github/workflows/terraform-apply.yml
+    with:
+      environment: prod
+      ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+    permissions:
+      contents: read
+      id-token: write

@@ -108,13 +108,23 @@ def postgres_fetcher(dsn: str) -> FetchRows:  # pragma: no cover (needs RDS; log
     return fetch
 
 
+def load_secrets_into_env(secrets) -> None:
+    """Copy the PII salt from Secrets Manager into PII_HASH_SALT, where the
+    shared loader code reads it. Terraform passes only the secret's ARN, so the
+    salt never appears in the Lambda configuration or Terraform state."""
+    arn = os.environ.get("PII_SALT_SECRET_ARN")
+    if arn and not os.environ.get("PII_HASH_SALT"):
+        os.environ["PII_HASH_SALT"] = secrets.get_secret_value(SecretId=arn)["SecretString"]
+
+
 def lambda_handler(event: dict, context) -> dict:  # pragma: no cover (thin AWS wiring)
-    """Entry point. Event: {"table": "transactions"}. Env: BUCKET, SOURCE_DSN_SECRET_ARN."""
+    """Entry point. Event: {"table": "transactions"}.
+    Env: BUCKET, SOURCE_DSN_SECRET_ARN, PII_SALT_SECRET_ARN (all set by Terraform)."""
     import boto3
 
-    secret = boto3.client("secretsmanager").get_secret_value(
-        SecretId=os.environ["SOURCE_DSN_SECRET_ARN"]
-    )
+    secrets = boto3.client("secretsmanager")
+    load_secrets_into_env(secrets)
+    secret = secrets.get_secret_value(SecretId=os.environ["SOURCE_DSN_SECRET_ARN"])
     return extract_to_s3(
         event["table"],
         boto3.client("s3"),

@@ -1,0 +1,13 @@
+# checkov security scan settings: make tf-scan (CI runs the same).
+# Accepted findings are skipped next to the resource with a reason
+# (search for "checkov:skip"), so each one is visible in review.
+directory:
+  - .
+framework:
+  - terraform
+skip-path:
+  - tests
+  - .terraform
+skip-download: true
+compact: true
+quiet: true

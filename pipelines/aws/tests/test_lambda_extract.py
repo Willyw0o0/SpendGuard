@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import boto3
 import pytest
-from lambda_extract.handler import extract_to_s3, read_watermark
+from lambda_extract.handler import extract_to_s3, load_secrets_into_env, read_watermark
 from moto import mock_aws
 
 BUCKET = "spendguard-test"
@@ -131,3 +132,29 @@ def test_uses_the_loader_extract_sql(s3):
 def test_unknown_table(s3):
     with pytest.raises(ValueError):
         extract_to_s3("secrets", s3, BUCKET, FakeSource([]), now=NOW)
+
+
+class FakeSecrets:
+    def __init__(self):
+        self.asked = []
+
+    def get_secret_value(self, SecretId):  # noqa: N803 (boto3 argument name)
+        self.asked.append(SecretId)
+        return {"SecretString": "salt-from-secrets-manager"}
+
+
+def test_pii_salt_comes_from_secrets_manager(monkeypatch):
+    monkeypatch.delenv("PII_HASH_SALT", raising=False)
+    monkeypatch.setenv("PII_SALT_SECRET_ARN", "arn:aws:secretsmanager:us-east-1:1:secret:salt")
+    secrets = FakeSecrets()
+    load_secrets_into_env(secrets)
+    assert os.environ["PII_HASH_SALT"] == "salt-from-secrets-manager"
+    assert secrets.asked == ["arn:aws:secretsmanager:us-east-1:1:secret:salt"]
+
+
+def test_existing_salt_is_kept(monkeypatch):
+    monkeypatch.setenv("PII_HASH_SALT", "local-salt-123")
+    monkeypatch.setenv("PII_SALT_SECRET_ARN", "arn:x")
+    secrets = FakeSecrets()
+    load_secrets_into_env(secrets)
+    assert secrets.asked == []
