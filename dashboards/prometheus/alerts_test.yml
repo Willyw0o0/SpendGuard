@@ -214,3 +214,31 @@ tests:
               database: warehouse
             exp_annotations:
               summary: "Metrics collector cannot read the warehouse database"
+
+  # Review queue: an item older than 24 hours for 15 minutes fires. 23 hours does not.
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_review_queue_oldest_seconds'
+        values: "90000+60x20"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ReviewQueueOldestOver24h
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: ReviewQueueOldestOver24h
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Oldest pending review has waited 1d 1h 15m 0s"
+              description: >
+                The review queue target is a decision within 24 hours. Check analyst
+                staffing and that the queue ranks by score (docs/dmaic.md, Control).
+  - interval: 1m
+    input_series:
+      - series: 'spendguard_review_queue_oldest_seconds'
+        values: "82800x20"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ReviewQueueOldestOver24h
+        exp_alerts: []

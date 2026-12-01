@@ -21,6 +21,8 @@ ignore = ["E501"]  # black owns line length
 "tests/**" = ["S101", "S105", "S106", "S603", "S607", "S608"]
 # The generator needs repeatable randomness for synthetic data, not crypto.
 "services/generator/**" = ["S311"]
+# The review queue simulator needs repeatable randomness too.
+"analysis/spendguard_dmaic/queue_sim.py" = ["S311"]
 # The repository builds SQL with f-strings only to insert constant column lists.
 # Every user value goes through query parameters, so S608 is a false positive there.
 "services/api/spendguard_api/repository.py" = ["S608"]
@@ -28,10 +30,10 @@ ignore = ["E501"]  # black owns line length
 "pipelines/loader/spendguard_loader/*.py" = ["S608"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "services/generator/tests", "services/api/tests", "pipelines/loader/tests", "pipelines/airflow/tests", "pipelines/aws/tests", "pipelines/reconcile/tests", "dashboards/excel/tests", "dashboards/tableau/tests", "ml/tests", "services/scorer/tests", "assistant/tests"]
+testpaths = ["tests", "services/generator/tests", "services/api/tests", "pipelines/loader/tests", "pipelines/airflow/tests", "pipelines/aws/tests", "pipelines/reconcile/tests", "dashboards/excel/tests", "dashboards/tableau/tests", "ml/tests", "services/scorer/tests", "assistant/tests", "analysis/tests"]
 # importlib mode lets several services each have their own tests/ folder.
 addopts = "-ra --import-mode=importlib"
-pythonpath = ["services/generator", "services/api", "pipelines/loader", "pipelines/airflow/dags", "pipelines/aws", "pipelines/reconcile", "dashboards/excel", "dashboards/tableau", "ml", "services/scorer", "assistant"]
+pythonpath = ["services/generator", "services/api", "pipelines/loader", "pipelines/airflow/dags", "pipelines/aws", "pipelines/reconcile", "dashboards/excel", "dashboards/tableau", "ml", "services/scorer", "assistant", "analysis"]
 markers = [
     "db: needs a running Postgres (make up). Skipped when unreachable.",
     "integration: needs the full core stack (make up). Skipped when unreachable.",

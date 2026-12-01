@@ -8,7 +8,7 @@ DEMO_COUNT ?= 2000
 LIVE_START := 2026-11-01
 
 .DEFAULT_GOAL := help
-.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo history pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check train merchants assistant-eval assistant-scripts ask web-install web-test web-build web-dev check-web lambda-zip tf-check tf-scan tf-plan
+.PHONY: help env setup up up-full up-pipelines down reset ps logs lint fmt test test-unit test-dags demo history pipeline check-warehouse reconcile data-dictionary up-telemetry check-telemetry up-bi check-bi superset-build excel-report tableau-extract test-go test-alerts compose-check train merchants dmaic assistant-eval assistant-scripts ask web-install web-test web-build web-dev check-web lambda-zip tf-check tf-scan tf-plan
 
 help: ## List available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "} {printf "  %-14s %s\n", $$1, $$2}'
@@ -128,6 +128,9 @@ history: ## Backfill Sept 1 to Oct 31 (about 48,000 transactions) into the app d
 train: ## Train and evaluate the fraud model from the warehouse, write ml/models and ml/reports
 	@set -a; . ./.env; set +a; cd ml && $(PYTHON) -m spendguard_ml train
 	@echo "Rebuild the scorer to serve the new model: docker compose up -d --build scorer"
+
+dmaic: ## DMAIC study of review queue time: warehouse SQL plus simulation, writes docs/reports/dmaic_results.json and fills docs/dmaic.md
+	@set -a; . ./.env; set +a; PYTHONPATH=analysis:ml:services/generator $(PYTHON) -m spendguard_dmaic
 
 merchants: ## Categorize merchant descriptions with embeddings (needs: pip install -r ml/requirements-nlp.txt)
 	@set -a; . ./.env; set +a; cd ml && $(PYTHON) -m spendguard_ml merchants

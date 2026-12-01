@@ -127,3 +127,20 @@ groups:
           severity: critical
         annotations:
           summary: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }})"
+
+  - name: spendguard-review
+    rules:
+      - alert: ReviewQueueOldestOver24h
+        # DMAIC control (docs/dmaic.md): with the live, score ranked queue and
+        # a weekend shift, no item should wait a full day. Under the old daily
+        # export process this fires every weekend, and in the local demo it
+        # fires because the synthetic items are weeks old.
+        expr: spendguard_review_queue_oldest_seconds > 86400
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Oldest pending review has waited {{ $value | humanizeDuration }}"
+          description: >
+            The review queue target is a decision within 24 hours. Check analyst
+            staffing and that the queue ranks by score (docs/dmaic.md, Control).

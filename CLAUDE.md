@@ -37,6 +37,7 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `make web-test` | Typecheck the portal and run its Jest tests (needs Node 22 and `make web-install`) |
 | `make web-dev` | Portal with hot reload at http://localhost:5173 |
 | `make check-web` | Assert the portal container serves the app and proxies API, GraphQL, and assistant |
+| `make dmaic` | Review queue DMAIC study: run `analysis/sql`, simulate designs, write `docs/reports/dmaic_results.json`, fill `docs/dmaic.md` |
 | `make merchants` | Merchant description embeddings report (needs `ml/requirements-nlp.txt`) |
 | `make up-pipelines` | Core stack plus Airflow (UI on port 8081) |
 | `make pipeline` | Run loader and dbt build once, in the Airflow image |
@@ -72,6 +73,7 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 | `pipelines/dbt` | dbt project |
 | `pipelines/legacy_sql`, `pipelines/reconcile` | Old queries and comparison script |
 | `ml` | Shared features, training, evaluation, model file, model card |
+| `analysis` | DMAIC SQL (`analysis/sql`) and the review queue simulator |
 | `assistant` | NL to SQL agent and eval set |
 | `web` | React and TypeScript portal |
 | `dashboards` | Superset, Grafana, Tableau notes, Excel report |
@@ -110,6 +112,9 @@ SpendGuard is a portfolio data platform: synthetic card transactions, a Flask AP
 - Terraform: dev and prod differ only in `infra/terraform/envs/*.tfvars`. A new setting needs a variable, a value in both files, and a test in `infra/terraform/tests`.
 - IAM policies are `jsonencode` in Terraform, one role per service, no wildcard actions (tested). A new `checkov:skip` needs a reason on the same line and a row in docs/design/028.
 - `pipelines/aws/step_functions/ingest.asl.json` is a Terraform template: never write `${` or `%{` in it except the four placeholders.
+- `docs/dmaic.md` tables between `<!-- dmaic:name -->` markers are generated. Edit the prose, never the tables. After `make demo` or `make train`, run `make dmaic` and commit both the doc and `docs/reports/dmaic_results.json` (a test checks they agree).
+- The queue simulator (`analysis/spendguard_dmaic/queue_sim.py`) imports its process knobs from `review_sim.py`. Change the process there, so design A always equals the recorded history.
+- Keep `SKILLS.md` paths real. A test fails on a missing file.
 - The consumer fails open: if the scorer is down, transactions are stored without a score.
 - Timestamps are UTC, stored as `timestamptz`.
 - Money is `numeric(12,2)`, never float.
