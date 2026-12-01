@@ -1,0 +1,1009 @@
+{
+  "model_version": "random_forest-20261031",
+  "alert_line": 0.4368,
+  "window": {
+    "start": "2026-10-23T00:00:00+00:00",
+    "end": "2026-11-03T16:20:49+00:00",
+    "note": "Model test days plus live days. The model never trained on them."
+  },
+  "score_check": {
+    "live_scored": 1998,
+    "match_share": 1.0
+  },
+  "auto_approve": {
+    "window": "2026-10-15 to 2026-10-22",
+    "queued": 291,
+    "queued_fraud": 88,
+    "max_fraud_skipped_share": 0.02,
+    "line": 0.2,
+    "table": [
+      {
+        "line": 0.005,
+        "auto_approved_share": 0.4536,
+        "fraud_skipped": 0,
+        "fraud_skipped_share": 0.0
+      },
+      {
+        "line": 0.01,
+        "auto_approved_share": 0.5533,
+        "fraud_skipped": 0,
+        "fraud_skipped_share": 0.0
+      },
+      {
+        "line": 0.02,
+        "auto_approved_share": 0.5876,
+        "fraud_skipped": 0,
+        "fraud_skipped_share": 0.0
+      },
+      {
+        "line": 0.03,
+        "auto_approved_share": 0.6151,
+        "fraud_skipped": 0,
+        "fraud_skipped_share": 0.0
+      },
+      {
+        "line": 0.05,
+        "auto_approved_share": 0.622,
+        "fraud_skipped": 1,
+        "fraud_skipped_share": 0.0114
+      },
+      {
+        "line": 0.075,
+        "auto_approved_share": 0.6289,
+        "fraud_skipped": 1,
+        "fraud_skipped_share": 0.0114
+      },
+      {
+        "line": 0.1,
+        "auto_approved_share": 0.6289,
+        "fraud_skipped": 1,
+        "fraud_skipped_share": 0.0114
+      },
+      {
+        "line": 0.15,
+        "auto_approved_share": 0.6323,
+        "fraud_skipped": 1,
+        "fraud_skipped_share": 0.0114
+      },
+      {
+        "line": 0.2,
+        "auto_approved_share": 0.6323,
+        "fraud_skipped": 1,
+        "fraud_skipped_share": 0.0114
+      }
+    ]
+  },
+  "measured_policy_a_window": {
+    "queued": 426,
+    "median_hours": 27.1,
+    "p90_hours": 67.5
+  },
+  "sql": {
+    "01_baseline": [
+      {
+        "population": "all queued items",
+        "items": 2243,
+        "decided": 2199,
+        "still_pending": 44,
+        "mean_hours": 31.3,
+        "median_hours": 24.9,
+        "p90_hours": 64.2,
+        "max_hours": 75.2,
+        "share_within_24h": 0.444
+      },
+      {
+        "population": "fraud only",
+        "items": 609,
+        "decided": 600,
+        "still_pending": 9,
+        "mean_hours": 29.8,
+        "median_hours": 24.3,
+        "p90_hours": 63.0,
+        "max_hours": 74.1,
+        "share_within_24h": 0.483
+      }
+    ],
+    "02_wait_parts": [
+      {
+        "decided_items": 2199,
+        "mean_export_wait_hours": 14.3,
+        "mean_analyst_wait_hours": 16.9,
+        "mean_total_hours": 31.3,
+        "export_share_of_wait": 0.458
+      }
+    ],
+    "03_by_entry_day": [
+      {
+        "entry_isodow": 1,
+        "entry_day": "Mon",
+        "items": 319,
+        "median_hours": 23.1,
+        "p90_hours": 30.0
+      },
+      {
+        "entry_isodow": 2,
+        "entry_day": "Tue",
+        "items": 296,
+        "median_hours": 20.8,
+        "p90_hours": 25.8
+      },
+      {
+        "entry_isodow": 3,
+        "entry_day": "Wed",
+        "items": 338,
+        "median_hours": 20.6,
+        "p90_hours": 25.7
+      },
+      {
+        "entry_isodow": 4,
+        "entry_day": "Thu",
+        "items": 335,
+        "median_hours": 20.6,
+        "p90_hours": 25.7
+      },
+      {
+        "entry_isodow": 5,
+        "entry_day": "Fri",
+        "items": 296,
+        "median_hours": 68.5,
+        "p90_hours": 73.5
+      },
+      {
+        "entry_isodow": 6,
+        "entry_day": "Sat",
+        "items": 316,
+        "median_hours": 49.3,
+        "p90_hours": 54.9
+      },
+      {
+        "entry_isodow": 7,
+        "entry_day": "Sun",
+        "items": 299,
+        "median_hours": 32.4,
+        "p90_hours": 42.3
+      }
+    ],
+    "04_by_entry_hour": [
+      {
+        "entry_hours_eastern": "1. 00:00-05:59",
+        "items": 394,
+        "median_hours": 10.6
+      },
+      {
+        "entry_hours_eastern": "2. 06:00-11:59",
+        "items": 805,
+        "median_hours": 26.7
+      },
+      {
+        "entry_hours_eastern": "3. 12:00-17:59",
+        "items": 749,
+        "median_hours": 21.8
+      },
+      {
+        "entry_hours_eastern": "4. 18:00-23:59",
+        "items": 251,
+        "median_hours": 17.6
+      }
+    ],
+    "05_rule_precision": [
+      {
+        "rule": "foreign_country",
+        "items": 1238,
+        "fraud": 243,
+        "precision": 0.196,
+        "fraud_amount": 97004.71
+      },
+      {
+        "rule": "large_amount",
+        "items": 793,
+        "fraud": 132,
+        "precision": 0.166,
+        "fraud_amount": 231404.97
+      },
+      {
+        "rule": "high_risk_category",
+        "items": 445,
+        "fraud": 445,
+        "precision": 1.0,
+        "fraud_amount": 226581.34
+      }
+    ],
+    "06_fraud_coverage": [
+      {
+        "fraud_purchases": 1003,
+        "fraud_queued": 609,
+        "fraud_never_queued": 394,
+        "fraud_amount": 362389.18,
+        "fraud_amount_never_queued": 35649.22,
+        "queued": 2243,
+        "queue_precision": 0.272,
+        "fraud_dollar_hours": 9363026.0
+      }
+    ],
+    "07_live_score_bands": [
+      {
+        "score_band": "1. below 0.05",
+        "queued_items": 61,
+        "fraud": 0,
+        "fraud_rate": 0.0
+      },
+      {
+        "score_band": "3. 0.20-alert line",
+        "queued_items": 1,
+        "fraud": 0,
+        "fraud_rate": 0.0
+      },
+      {
+        "score_band": "4. at or above alert line",
+        "queued_items": 31,
+        "fraud": 27,
+        "fraud_rate": 0.871
+      }
+    ],
+    "08_daily_load": [
+      {
+        "mean_added_per_day": 35.0,
+        "mean_resolved_per_weekday": 47.8,
+        "max_backlog": 106.0,
+        "mean_backlog": 43.0
+      }
+    ],
+    "09_control_chart": [
+      {
+        "entry_day": "2026-08-31",
+        "items": 3,
+        "p90_hours": 12.4,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-01",
+        "items": 34,
+        "p90_hours": 26.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-02",
+        "items": 34,
+        "p90_hours": 25.2,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-03",
+        "items": 38,
+        "p90_hours": 25.0,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-04",
+        "items": 30,
+        "p90_hours": 72.4,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-05",
+        "items": 38,
+        "p90_hours": 53.9,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-06",
+        "items": 34,
+        "p90_hours": 35.0,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-07",
+        "items": 42,
+        "p90_hours": 29.8,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-08",
+        "items": 29,
+        "p90_hours": 24.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-09",
+        "items": 41,
+        "p90_hours": 25.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-10",
+        "items": 38,
+        "p90_hours": 25.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-11",
+        "items": 44,
+        "p90_hours": 74.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-12",
+        "items": 37,
+        "p90_hours": 55.0,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-13",
+        "items": 21,
+        "p90_hours": 42.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-14",
+        "items": 48,
+        "p90_hours": 31.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-15",
+        "items": 19,
+        "p90_hours": 24.0,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-16",
+        "items": 37,
+        "p90_hours": 26.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-17",
+        "items": 45,
+        "p90_hours": 24.6,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-18",
+        "items": 32,
+        "p90_hours": 72.9,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-19",
+        "items": 23,
+        "p90_hours": 53.8,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-20",
+        "items": 28,
+        "p90_hours": 32.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-21",
+        "items": 38,
+        "p90_hours": 25.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-22",
+        "items": 29,
+        "p90_hours": 26.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-23",
+        "items": 32,
+        "p90_hours": 26.0,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-24",
+        "items": 35,
+        "p90_hours": 26.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-25",
+        "items": 18,
+        "p90_hours": 72.2,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-26",
+        "items": 29,
+        "p90_hours": 54.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-27",
+        "items": 34,
+        "p90_hours": 31.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-28",
+        "items": 34,
+        "p90_hours": 23.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-29",
+        "items": 27,
+        "p90_hours": 26.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-09-30",
+        "items": 48,
+        "p90_hours": 25.0,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-01",
+        "items": 32,
+        "p90_hours": 25.4,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-02",
+        "items": 28,
+        "p90_hours": 73.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-03",
+        "items": 36,
+        "p90_hours": 54.0,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-04",
+        "items": 38,
+        "p90_hours": 41.2,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-05",
+        "items": 41,
+        "p90_hours": 29.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-06",
+        "items": 40,
+        "p90_hours": 25.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-07",
+        "items": 45,
+        "p90_hours": 25.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-08",
+        "items": 32,
+        "p90_hours": 25.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-09",
+        "items": 46,
+        "p90_hours": 73.4,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-10",
+        "items": 31,
+        "p90_hours": 55.4,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-11",
+        "items": 33,
+        "p90_hours": 46.2,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-12",
+        "items": 39,
+        "p90_hours": 29.9,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-13",
+        "items": 35,
+        "p90_hours": 24.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-14",
+        "items": 31,
+        "p90_hours": 26.2,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-15",
+        "items": 39,
+        "p90_hours": 24.9,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-16",
+        "items": 22,
+        "p90_hours": 75.1,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-17",
+        "items": 43,
+        "p90_hours": 54.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-18",
+        "items": 48,
+        "p90_hours": 43.6,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-19",
+        "items": 38,
+        "p90_hours": 27.6,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-20",
+        "items": 42,
+        "p90_hours": 25.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-21",
+        "items": 30,
+        "p90_hours": 22.9,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-22",
+        "items": 34,
+        "p90_hours": 26.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-23",
+        "items": 42,
+        "p90_hours": 71.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-24",
+        "items": 41,
+        "p90_hours": 58.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-25",
+        "items": 27,
+        "p90_hours": 39.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-26",
+        "items": 27,
+        "p90_hours": 32.3,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-27",
+        "items": 40,
+        "p90_hours": 25.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-28",
+        "items": 40,
+        "p90_hours": 24.7,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-29",
+        "items": 42,
+        "p90_hours": 25.4,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-30",
+        "items": 34,
+        "p90_hours": 73.2,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-10-31",
+        "items": 38,
+        "p90_hours": 54.6,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      },
+      {
+        "entry_day": "2026-11-01",
+        "items": 36,
+        "p90_hours": 43.5,
+        "center": 38.6,
+        "upper_limit": 76.6,
+        "lower_limit": 0.7,
+        "above_upper_limit": false
+      }
+    ]
+  },
+  "policies": [
+    {
+      "policy": {
+        "name": "A. Today: 06:00 export, oldest first",
+        "live_queue": false,
+        "order": "fifo",
+        "auto_approve_below": null,
+        "add_model_alerts_at": null,
+        "analysts": 2,
+        "weekend_analysts": 0
+      },
+      "shift_hours_per_week": 80.0,
+      "queued": 426,
+      "auto_approved": 0,
+      "reviewed_by_people": 391,
+      "still_pending": 35,
+      "median_hours": 27.1,
+      "p90_hours": 67.6,
+      "share_within_4h": 0.019,
+      "people_median_hours": 27.1,
+      "fraud_median_hours": 25.1,
+      "fraud_p90_hours": 58.4,
+      "fraud_share_within_24h": 0.457,
+      "fraud_caught": 100,
+      "fraud_missed": 85,
+      "fraud_dollars_caught": 57347.41,
+      "fraud_dollar_share_caught": 0.825,
+      "fraud_dollar_hours": 2269968,
+      "false_flags": 10,
+      "analyst_hours": 68.3,
+      "utilization": 0.512
+    },
+    {
+      "policy": {
+        "name": "B. Live queue, oldest first",
+        "live_queue": true,
+        "order": "fifo",
+        "auto_approve_below": null,
+        "add_model_alerts_at": null,
+        "analysts": 2,
+        "weekend_analysts": 0
+      },
+      "shift_hours_per_week": 80.0,
+      "queued": 426,
+      "auto_approved": 0,
+      "reviewed_by_people": 410,
+      "still_pending": 16,
+      "median_hours": 11.7,
+      "p90_hours": 49.5,
+      "share_within_4h": 0.315,
+      "people_median_hours": 11.7,
+      "fraud_median_hours": 9.5,
+      "fraud_p90_hours": 42.4,
+      "fraud_share_within_24h": 0.776,
+      "fraud_caught": 100,
+      "fraud_missed": 85,
+      "fraud_dollars_caught": 57347.41,
+      "fraud_dollar_share_caught": 0.825,
+      "fraud_dollar_hours": 1090367,
+      "false_flags": 10,
+      "analyst_hours": 71.8,
+      "utilization": 0.538
+    },
+    {
+      "policy": {
+        "name": "C. Live queue, highest score first",
+        "live_queue": true,
+        "order": "score",
+        "auto_approve_below": null,
+        "add_model_alerts_at": null,
+        "analysts": 2,
+        "weekend_analysts": 0
+      },
+      "shift_hours_per_week": 80.0,
+      "queued": 426,
+      "auto_approved": 0,
+      "reviewed_by_people": 412,
+      "still_pending": 14,
+      "median_hours": 7.8,
+      "p90_hours": 53.4,
+      "share_within_4h": 0.366,
+      "people_median_hours": 7.8,
+      "fraud_median_hours": 7.3,
+      "fraud_p90_hours": 40.2,
+      "fraud_share_within_24h": 0.793,
+      "fraud_caught": 107,
+      "fraud_missed": 85,
+      "fraud_dollars_caught": 59933.77,
+      "fraud_dollar_share_caught": 0.862,
+      "fraud_dollar_hours": 938201,
+      "false_flags": 9,
+      "analyst_hours": 72.3,
+      "utilization": 0.542
+    },
+    {
+      "policy": {
+        "name": "D. C plus auto approve low scores",
+        "live_queue": true,
+        "order": "score",
+        "auto_approve_below": 0.2,
+        "add_model_alerts_at": null,
+        "analysts": 2,
+        "weekend_analysts": 0
+      },
+      "shift_hours_per_week": 80.0,
+      "queued": 426,
+      "auto_approved": 293,
+      "reviewed_by_people": 133,
+      "still_pending": 0,
+      "median_hours": 0.0,
+      "p90_hours": 12.1,
+      "share_within_4h": 0.805,
+      "people_median_hours": 6.4,
+      "fraud_median_hours": 6.7,
+      "fraud_p90_hours": 40.2,
+      "fraud_share_within_24h": 0.793,
+      "fraud_caught": 106,
+      "fraud_missed": 86,
+      "fraud_dollars_caught": 59829.95,
+      "fraud_dollar_share_caught": 0.861,
+      "fraud_dollar_hours": 937132,
+      "false_flags": 0,
+      "analyst_hours": 21.7,
+      "utilization": 0.163
+    },
+    {
+      "policy": {
+        "name": "E. D plus model alerts (score based routing)",
+        "live_queue": true,
+        "order": "score",
+        "auto_approve_below": 0.2,
+        "add_model_alerts_at": 0.4368,
+        "analysts": 2,
+        "weekend_analysts": 0
+      },
+      "shift_hours_per_week": 80.0,
+      "queued": 498,
+      "auto_approved": 293,
+      "reviewed_by_people": 205,
+      "still_pending": 0,
+      "median_hours": 0.0,
+      "p90_hours": 23.3,
+      "share_within_4h": 0.767,
+      "people_median_hours": 5.9,
+      "fraud_median_hours": 5.9,
+      "fraud_p90_hours": 52.6,
+      "fraud_share_within_24h": 0.775,
+      "fraud_caught": 166,
+      "fraud_missed": 26,
+      "fraud_dollars_caught": 64623.76,
+      "fraud_dollar_share_caught": 0.93,
+      "fraud_dollar_hours": 1029599,
+      "false_flags": 0,
+      "analyst_hours": 32.3,
+      "utilization": 0.242
+    },
+    {
+      "policy": {
+        "name": "F. E with one weekday and one weekend analyst",
+        "live_queue": true,
+        "order": "score",
+        "auto_approve_below": 0.2,
+        "add_model_alerts_at": 0.4368,
+        "analysts": 1,
+        "weekend_analysts": 1
+      },
+      "shift_hours_per_week": 56.0,
+      "queued": 498,
+      "auto_approved": 293,
+      "reviewed_by_people": 205,
+      "still_pending": 0,
+      "median_hours": 0.0,
+      "p90_hours": 8.2,
+      "share_within_4h": 0.819,
+      "people_median_hours": 2.6,
+      "fraud_median_hours": 3.0,
+      "fraud_p90_hours": 13.8,
+      "fraud_share_within_24h": 1.0,
+      "fraud_caught": 166,
+      "fraud_missed": 26,
+      "fraud_dollars_caught": 64623.76,
+      "fraud_dollar_share_caught": 0.93,
+      "fraud_dollar_hours": 310781,
+      "false_flags": 0,
+      "analyst_hours": 32.3,
+      "utilization": 0.346
+    }
+  ]
+}
